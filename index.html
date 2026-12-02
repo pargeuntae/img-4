@@ -1,0 +1,356 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>비탈면 보강 프로젝트 마스터 허브 & 플로우 차트</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    colors: {
+                        brand: {
+                            50: '#f0fdf4',
+                            100: '#dcfce7',
+                            500: '#22c55e',
+                            600: '#16a34a',
+                            700: '#15803d',
+                            800: '#166534',
+                            900: '#14532d',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Noto+Sans+KR:wght@300;400;500;700&display=swap" rel="stylesheet">
+    <style>
+        body { font-family: 'Noto Sans KR', 'Inter', sans-serif; }
+    </style>
+</head>
+<body class="bg-slate-950 text-slate-100 min-h-screen flex flex-col selection:bg-blue-600 selection:text-white">
+
+    <!-- Toast 알림 -->
+    <div id="toast" class="fixed bottom-5 right-5 z-50 transform translate-y-20 opacity-0 transition-all duration-300 bg-emerald-600 text-white px-6 py-3 rounded-2xl shadow-2xl flex items-center space-x-3 border border-emerald-400">
+        <i class="fa-solid fa-circle-check text-xl"></i>
+        <div>
+            <p class="font-bold text-sm">T방 디렉토리 경로 복사 완료!</p>
+            <p id="toast-path" class="text-xs text-emerald-100 font-mono"></p>
+        </div>
+    </div>
+
+    <!-- 상단 헤더 -->
+    <header class="bg-slate-900/80 backdrop-blur-md border-b border-slate-800 sticky top-0 z-40 px-6 py-4">
+        <div class="max-w-[1700px] mx-auto flex items-center justify-between flex-wrap gap-4">
+            <div class="flex items-center space-x-3">
+                <div class="bg-blue-600 text-white p-3 rounded-2xl shadow-lg shadow-blue-500/30">
+                    <i class="fa-solid fa-road-bridge text-2xl"></i>
+                </div>
+                <div>
+                    <span class="text-xs font-semibold text-blue-400 tracking-wider uppercase">인천국제공항고속도로 공항입구 JCT R-B구간</span>
+                    <h1 class="text-xl font-bold text-white">비탈면 보강 프로젝트 마스터 플로우 차트</h1>
+                </div>
+            </div>
+            <div class="flex items-center space-x-3">
+                <span class="px-3.5 py-1.5 bg-blue-500/10 text-blue-400 border border-blue-500/20 text-xs font-semibold rounded-xl">총사업비 42.2억원</span>
+                <span class="px-3.5 py-1.5 bg-emerald-500/10 text-emerald-400 border border-emerald-500/20 text-xs font-semibold rounded-xl">최종 준공: 2026.08.21</span>
+            </div>
+        </div>
+    </header>
+
+    <!-- 메인 레이아웃 (좌우 2분할) -->
+    <main class="flex-1 flex flex-col lg:flex-row p-6 gap-8 max-w-[1700px] w-full mx-auto items-start">
+        
+        <!-- 왼쪽 패널: 프로젝트 요약 및 폴더열기 버튼 -->
+        <aside class="w-full lg:w-3/12 flex flex-col space-y-6 lg:sticky lg:top-28">
+            
+            <!-- 프로젝트 개요 카드 -->
+            <div class="bg-slate-900 p-6 rounded-3xl shadow-xl border border-slate-800 space-y-4">
+                <h2 class="font-bold text-slate-100 border-b border-slate-800 pb-3 flex items-center gap-2 text-sm">
+                    <i class="fa-solid fa-circle-info text-blue-400"></i>
+                    과업 기본 정보
+                </h2>
+                <div class="space-y-3 text-xs text-slate-300">
+                    <div>
+                        <span class="text-slate-400 block mb-0.5">용역명</span>
+                        <strong class="text-white text-sm">공항입구 JCT R-B 비탈면 안정성평가 및 보수보강 실시설계 용역</strong>
+                    </div>
+                    <div>
+                        <span class="text-slate-400 block mb-0.5">발주처 / 수행사</span>
+                        <strong class="text-white">신공항하이웨이(주) / (주)이산 토질부</strong>
+                    </div>
+                    <div>
+                        <span class="text-slate-400 block mb-0.5">적용 구간</span>
+                        <strong class="text-white">STA. 0+540 ~ 1+120 (L=490m)</strong>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 마스터 허브 활용 지침 -->
+            <div class="bg-gradient-to-br from-blue-900 to-indigo-900 text-white p-6 rounded-3xl shadow-xl border border-blue-700/50 space-y-3">
+                <h3 class="font-bold text-sm flex items-center gap-2">
+                    <i class="fa-solid fa-clipboard-check text-blue-300"></i>
+                    마스터 허브 활용 지침
+                </h3>
+                <p class="text-xs text-blue-200 leading-relaxed">
+                    본 표지는 각 단계별(01~05) 상세 대시보드로 즉시 이동할 수 있는 관제탑 역할을 합니다. 버튼을 클릭하여 개별 상세 내역을 검토하세요.
+                </p>
+            </div>
+
+            <!-- 왼쪽 하단: 폴더열기 (경로복사) 버튼 -->
+            <div class="bg-slate-900 p-6 rounded-3xl shadow-xl border border-slate-800 space-y-3">
+                <h3 class="font-bold text-slate-100 text-sm flex items-center gap-2">
+                    <i class="fa-solid fa-folder-tree text-blue-400"></i>
+                    T방 과업 루트 디렉토리
+                </h3>
+                <p class="text-xs text-slate-400">전체 프로젝트 공유 폴더 경로를 복사합니다.</p>
+                <button onclick="openPathModal()" class="w-full bg-slate-800 hover:bg-slate-700 text-white font-semibold text-xs py-3 px-4 rounded-2xl transition flex items-center justify-center gap-2 shadow-md cursor-pointer border border-slate-700">
+                    <i class="fa-solid fa-copy text-blue-400"></i>
+                    폴더열기 (경로 복사)
+                </button>
+            </div>
+
+        </aside>
+
+        <!-- 오른쪽 패널: 프로젝트 플로우 차트 (01 ~ 05 단계별 인터랙티브 카드) -->
+        <section class="w-full lg:w-9/12 flex flex-col space-y-6">
+
+            <div class="bg-slate-900/90 border border-slate-800 rounded-3xl p-6 sm:p-10 shadow-2xl space-y-8">
+                <div>
+                    <span class="text-blue-400 font-semibold text-xs tracking-wider uppercase bg-blue-950/80 px-3 py-1 rounded-lg border border-blue-500/30">PROJECT WORKFLOW</span>
+                    <h2 class="text-2xl sm:text-3xl font-bold text-white mt-2">착수계부터 준공계까지의 전 과정 플로우 차트</h2>
+                    <p class="text-slate-400 text-xs sm:text-sm mt-1">각 단계별 카드의 <span class="text-blue-400 font-bold">[상세 이동]</span> 버튼을 클릭하면 해당 공정 웹페이지로 연결됩니다.</p>
+                </div>
+
+                <!-- 플로우 차트 그리드 컨테이너 -->
+                <div class="grid grid-cols-1 md:grid-cols-5 gap-4 relative">
+                    
+                    <!-- 01. 착수계 -->
+                    <div class="bg-slate-800/90 border border-slate-700 hover:border-blue-500 rounded-2xl p-5 flex flex-col justify-between transition-all shadow-lg group">
+                        <div class="space-y-3">
+                            <div class="flex items-center justify-between">
+                                <span class="w-8 h-8 rounded-xl bg-blue-600/20 text-blue-400 flex items-center justify-center font-bold text-xs border border-blue-500/30">01</span>
+                                <span class="text-[10px] text-emerald-400 bg-emerald-950 px-2 py-0.5 rounded font-mono">완료</span>
+                            </div>
+                            <h3 class="font-bold text-white text-sm">용역 착수계</h3>
+                            <p class="text-[11px] text-slate-400 leading-relaxed">계약 체결 및 사업책임기술인 선임, 제출 기한 검토</p>
+                        </div>
+                        <div class="mt-6 pt-3 border-t border-slate-700">
+                            <a href="./01%20%EC%B0%A9%EC%88%98%EA%B3%84.html" class="w-full bg-blue-600 hover:bg-blue-500 text-white text-xs font-semibold py-2 px-3 rounded-xl transition flex items-center justify-center gap-1.5 shadow-md cursor-pointer">
+                                <span>상세 이동</span>
+                                <i class="fa-solid fa-arrow-right text-[10px]"></i>
+                            </a>
+                        </div>
+                    </div>
+
+                    <!-- 02. 지반조사비 -->
+                    <div class="bg-slate-800/90 border border-slate-700 hover:border-emerald-500 rounded-2xl p-5 flex flex-col justify-between transition-all shadow-lg group">
+                        <div class="space-y-3">
+                            <div class="flex items-center justify-between">
+                                <span class="w-8 h-8 rounded-xl bg-emerald-600/20 text-emerald-400 flex items-center justify-center font-bold text-xs border border-emerald-500/30">02</span>
+                                <span class="text-[10px] text-emerald-400 bg-emerald-950 px-2 py-0.5 rounded font-mono">완료</span>
+                            </div>
+                            <h3 class="font-bold text-white text-sm">지반조사비 산출</h3>
+                            <p class="text-[11px] text-slate-400 leading-relaxed">엑셀 기반 조사비 요약, 복수 견적 비교 및 공당 조사비 분석</p>
+                        </div>
+                        <div class="mt-6 pt-3 border-t border-slate-700">
+                            <a href="./02%20%EC%A7%80%EB%B0%98%EC%A1%B0%EC%82%AC.html" class="w-full bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-semibold py-2 px-3 rounded-xl transition flex items-center justify-center gap-1.5 shadow-md cursor-pointer">
+                                <span>상세 이동</span>
+                                <i class="fa-solid fa-arrow-right text-[10px]"></i>
+                            </a>
+                        </div>
+                    </div>
+
+                    <!-- 03. 비탈면 보강공법 -->
+                    <div class="bg-slate-800/90 border border-slate-700 hover:border-amber-500 rounded-2xl p-5 flex flex-col justify-between transition-all shadow-lg group">
+                        <div class="space-y-3">
+                            <div class="flex items-center justify-between">
+                                <span class="w-8 h-8 rounded-xl bg-amber-600/20 text-amber-400 flex items-center justify-center font-bold text-xs border border-amber-500/30">03</span>
+                                <span class="text-[10px] text-emerald-400 bg-emerald-950 px-2 py-0.5 rounded font-mono">완료</span>
+                            </div>
+                            <h3 class="font-bold text-white text-sm">보강공법(옹벽)</h3>
+                            <p class="text-[11px] text-slate-400 leading-relaxed">패널식 옹벽 특정공법 비교 및 등록 업체현황(32개사) 검토</p>
+                        </div>
+                        <div class="mt-6 pt-3 border-t border-slate-700">
+                            <a href="./03%20%EB%B9%84%ED%83%88%EB%A9%B4%20%EB%B3%B4%EA%B0%95%EA%B3%B5%EB%B2%95.html" class="w-full bg-amber-600 hover:bg-amber-500 text-white text-xs font-semibold py-2 px-3 rounded-xl transition flex items-center justify-center gap-1.5 shadow-md cursor-pointer">
+                                <span>상세 이동</span>
+                                <i class="fa-solid fa-arrow-right text-[10px]"></i>
+                            </a>
+                        </div>
+                    </div>
+
+                    <!-- 04. 준공계 -->
+                    <div class="bg-slate-800/90 border border-slate-700 hover:border-purple-500 rounded-2xl p-5 flex flex-col justify-between transition-all shadow-lg group">
+                        <div class="space-y-3">
+                            <div class="flex items-center justify-between">
+                                <span class="w-8 h-8 rounded-xl bg-purple-600/20 text-purple-400 flex items-center justify-center font-bold text-xs border border-purple-500/30">04</span>
+                                <span class="text-[10px] text-emerald-400 bg-emerald-950 px-2 py-0.5 rounded font-mono">완료</span>
+                            </div>
+                            <h3 class="font-bold text-white text-sm">최종 준공계</h3>
+                            <p class="text-[11px] text-slate-400 leading-relaxed">대외기안, 준공검사원, 정산 내역서 및 성과품 리스트</p>
+                        </div>
+                        <div class="mt-6 pt-3 border-t border-slate-700">
+                            <a href="./04%20%EC%A4%80%EA%B3%B5%EA%B3%84.html" class="w-full bg-purple-600 hover:bg-purple-500 text-white text-xs font-semibold py-2 px-3 rounded-xl transition flex items-center justify-center gap-1.5 shadow-md cursor-pointer">
+                                <span>상세 이동</span>
+                                <i class="fa-solid fa-arrow-right text-[10px]"></i>
+                            </a>
+                        </div>
+                    </div>
+
+                    <!-- 05. 최종 PPT -->
+                    <div class="bg-slate-800/90 border border-slate-700 hover:border-rose-500 rounded-2xl p-5 flex flex-col justify-between transition-all shadow-lg group">
+                        <div class="space-y-3">
+                            <div class="flex items-center justify-between">
+                                <span class="w-8 h-8 rounded-xl bg-rose-600/20 text-rose-400 flex items-center justify-center font-bold text-xs border border-rose-500/30">05</span>
+                                <span class="text-[10px] text-emerald-400 bg-emerald-950 px-2 py-0.5 rounded font-mono">완료</span>
+                            </div>
+                            <h3 class="font-bold text-white text-sm">최종 PPT & 뷰어</h3>
+                            <p class="text-[11px] text-slate-400 leading-relaxed">6개 장(Chapter)별 핵심 요약 및 도면 성과품 갤러리 뷰어</p>
+                        </div>
+                        <div class="mt-6 pt-3 border-t border-slate-700">
+                            <a href="./05%20%EC%B5%9C%EC%A2%85PPT.html" class="w-full bg-rose-600 hover:bg-rose-500 text-white text-xs font-semibold py-2 px-3 rounded-xl transition flex items-center justify-center gap-1.5 shadow-md cursor-pointer">
+                                <span>상세 이동</span>
+                                <i class="fa-solid fa-arrow-right text-[10px]"></i>
+                            </a>
+                        </div>
+                    </div>
+
+                </div>
+
+                <!-- 하단 안내 박스 -->
+                <div class="p-5 rounded-2xl bg-blue-950/40 border border-blue-800/60 text-xs text-blue-200 flex items-center gap-3">
+                    <i class="fa-solid fa-lightbulb text-blue-400 text-lg shrink-0"></i>
+                    <div>
+                        <strong class="text-white block mb-0.5">💡 GitHub 저장소 업로드 안내:</strong>
+                        GitHub 저장소의 동일한 폴더 위치에 본 <code class="text-blue-300 font-mono">index.html</code> 파일과 함께 <code class="text-blue-300 font-mono">01 착수계.html</code>, <code class="text-blue-300 font-mono">02 지반조사.html</code>, <code class="text-blue-300 font-mono">03 비탈면 보강공법.html</code>, <code class="text-blue-300 font-mono">04 준공계.html</code>, <code class="text-blue-300 font-mono">05 최종PPT.html</code> 파일이 모두 업로드되어 있어야 정상적으로 페이지 이동이 이루어집니다.
+                    </div>
+                </div>
+
+            </div>
+
+        </section>
+
+    </main>
+
+    <!-- Folder Path Modal with Easy Explorer Guide -->
+    <div id="pathModal" class="fixed inset-0 bg-slate-950/70 backdrop-blur-sm z-50 flex items-center justify-center hidden opacity-0 transition-opacity duration-300">
+        <div class="bg-slate-900 rounded-3xl max-w-xl w-full mx-4 shadow-2xl border border-slate-800 overflow-hidden transform scale-95 transition-transform duration-300" id="modal-container">
+            <div class="p-5 border-b border-slate-800 flex items-center justify-between bg-slate-800/50">
+                <h3 class="font-bold text-slate-100 text-sm flex items-center gap-2">
+                    <i class="fa-solid fa-folder-open text-blue-400"></i>
+                    <span>T방 과업 루트 폴더 경로 복사 완료</span>
+                </h3>
+                <button onclick="closePathModal()" class="text-slate-400 hover:text-slate-200 p-1 rounded-lg">
+                    <i class="fa-solid fa-xmark text-lg"></i>
+                </button>
+            </div>
+            <div class="p-6 space-y-4">
+                <div class="bg-emerald-950/40 border border-emerald-800 p-3.5 rounded-xl flex items-start gap-3">
+                    <i class="fa-solid fa-circle-check text-emerald-400 text-base mt-0.5"></i>
+                    <div>
+                        <h4 class="text-xs font-bold text-emerald-200">클립보드에 네트워크 경로가 복사되었습니다!</h4>
+                        <p class="text-xs text-emerald-300 mt-0.5">보안상 탐색기를 직접 띄울 수 없어 아래 단축키를 이용하시면 1초 만에 열 수 있습니다.</p>
+                    </div>
+                </div>
+
+                <div>
+                    <label class="block text-xs font-medium text-slate-300 mb-1">복사된 네트워크 경로:</label>
+                    <input type="text" id="pathInput" readonly value="T:\# 3팀 모음 #\03 과업별\★★ 토질\01 인천국제공항고속도로 공항입구JCT R-B구간 비탈면 안정성평가 및 보수보강 설계용역" class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3 py-2.5 text-xs text-slate-300 font-mono focus:outline-none">
+                </div>
+
+                <div class="bg-blue-950/40 border border-blue-800 p-4 rounded-xl text-xs text-blue-200 space-y-2">
+                    <p class="font-bold flex items-center gap-1.5">
+                        <i class="fa-solid fa-circle-info text-blue-400"></i>
+                        탐색기 빠르게 여는 방법:
+                    </p>
+                    <ol class="list-decimal list-inside space-y-1 text-blue-300">
+                        <li>키보드의 <kbd class="px-1.5 py-0.5 bg-slate-800 border border-slate-700 rounded shadow-sm font-mono font-bold">Win + R</kbd> 키를 누릅니다. (실행창 열림)</li>
+                        <li><kbd class="px-1.5 py-0.5 bg-slate-800 border border-slate-700 rounded shadow-sm font-mono font-bold">Ctrl + V</kbd>를 눌러 복사된 경로를 붙여넣습니다.</li>
+                        <li><kbd class="px-1.5 py-0.5 bg-slate-800 border border-slate-700 rounded shadow-sm font-mono font-bold">Enter</kbd>를 치면 탐색기가 바로 열립니다!</li>
+                    </ol>
+                </div>
+            </div>
+            <div class="p-4 bg-slate-800/50 border-t border-slate-800 flex justify-end gap-2">
+                <button onclick="copyModalPath()" class="px-4 py-2 bg-blue-600 hover:bg-blue-500 text-white text-xs font-medium rounded-xl transition shadow-sm flex items-center gap-1.5">
+                    <i class="fa-solid fa-copy"></i>
+                    경로 다시 복사하기
+                </button>
+                <button onclick="closePathModal()" class="px-4 py-2 bg-slate-700 hover:bg-slate-600 text-slate-200 text-xs font-medium rounded-xl transition">닫기</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 푸터 -->
+    <footer class="bg-slate-900 border-t border-slate-800 mt-12 py-6 text-center text-xs text-slate-400">
+        <p>비탈면 보강 프로젝트 마스터 관제탑 & 플로우 차트 | (주)이산 토질부</p>
+    </footer>
+
+    <!-- 자바스크립트 로직 -->
+    <script>
+        const targetPath = "T:\\# 3팀 모음 #\\03 과업별\\★★ 토질\\01 인천국제공항고속도로 공항입구JCT R-B구간 비탈면 안정성평가 및 보수보강 설계용역";
+
+        function openPathModal() {
+            const modal = document.getElementById('pathModal');
+            const container = document.getElementById('modal-container');
+            
+            modal.classList.remove('hidden');
+            setTimeout(() => {
+                modal.classList.remove('opacity-0');
+                container.classList.remove('scale-95');
+                container.classList.add('scale-100');
+            }, 10);
+
+            copyToClipboard(targetPath);
+        }
+
+        function closePathModal() {
+            const modal = document.getElementById('pathModal');
+            const container = document.getElementById('modal-container');
+            
+            modal.classList.add('opacity-0');
+            container.classList.remove('scale-100');
+            container.classList.add('scale-95');
+            setTimeout(() => {
+                modal.classList.add('hidden');
+            }, 300);
+        }
+
+        function copyModalPath() {
+            copyToClipboard(targetPath);
+            const inputField = document.getElementById('pathInput');
+            inputField.select();
+        }
+
+        function copyToClipboard(text) {
+            if (navigator.clipboard && navigator.clipboard.writeText) {
+                navigator.clipboard.writeText(text).catch(err => {
+                    fallbackCopy(text);
+                });
+            } else {
+                fallbackCopy(text);
+            }
+        }
+
+        function fallbackCopy(text) {
+            const textArea = document.createElement("textarea");
+            textArea.value = text;
+            textArea.style.position = "fixed";
+            document.body.appendChild(textArea);
+            textArea.focus();
+            textArea.select();
+            try {
+                document.execCommand('copy');
+            } catch (err) {
+                console.error('클립보드 복사 실패', err);
+            }
+            document.body.removeChild(textArea);
+        }
+    </script>
+</body>
+</html>
