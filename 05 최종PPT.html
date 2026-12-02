@@ -1,0 +1,320 @@
+<header class="bg-slate-900 text-white shadow-md">
+    <div class="max-w-7xl mx-auto px-4 py-6 flex flex-col md:flex-row justify-between items-center">
+        <div>
+            <span class="bg-blue-600 text-xs font-semibold px-3 py-1 rounded-full uppercase tracking-wider">엔지니어링 실무 매뉴얼</span>
+            <h1 class="text-2xl md:text-3xl font-bold mt-2">용역 착수계 제출 및 업무 가이드</h1>
+        </div>
+        
+        <!-- 바로 이 위치에 돌아가기 버튼을 넣어주세요! -->
+        <div class="mt-4 md:mt-0">
+            <a href="총괄프로젝트.html" class="inline-flex items-center gap-2 bg-slate-800 hover:bg-slate-700 text-white text-xs font-semibold px-4 py-2.5 rounded-xl transition border border-slate-700 shadow-md">
+                <i class="fa-solid fa-arrow-left"></i>
+                <span>총괄 마스터 허브로</span>
+            </a>
+        </div>
+    </div>
+</header>
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>공항입구 JCT R-B구간 비탈면 프로젝트 요약편</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        body { font-family: 'Inter', sans-serif; }
+        .glass-card { background: rgba(255, 255, 255, 0.95); backdrop-filter: blur(10px); }
+    </style>
+</head>
+<body class="bg-slate-900 text-slate-100 min-h-screen">
+    <!-- 알림 메시지 박스 (Toast) -->
+    <div id="toast" class="fixed bottom-5 right-5 z-50 transform translate-y-20 opacity-0 transition-all duration-300 bg-emerald-600 text-white px-6 py-3 rounded-xl shadow-2xl flex items-center space-x-3 border border-emerald-400">
+        <i class="fa-solid fa-circle-check text-xl"></i>
+        <div>
+            <p class="font-bold text-sm">T방 디렉토리 경로 복사 완료!</p>
+            <p id="toast-path" class="text-xs text-emerald-100 font-mono"></p>
+        </div>
+    </div>
+    <!-- 상단 헤더 -->
+    <header class="bg-slate-800 border-b border-slate-700 sticky top-0 z-40 shadow-md">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-20 flex items-center justify-between">
+            <div class="flex items-center space-x-4">
+                <div class="bg-blue-600 p-3 rounded-xl text-white shadow-lg shadow-blue-500/30">
+                    <i class="fa-solid fa-mountain text-2xl"></i>
+                </div>
+                <div>
+                    <h1 class="text-xl sm:text-2xl font-bold tracking-tight text-white">공항입구 JCT RAMP-B 비탈면 보강프로젝트</h1>
+                    <p class="text-xs sm:text-sm text-slate-400">인천국제공항고속도로 비탈면 안정성평가 및 보수·보강 설계용역 (최종보고회)</p>
+                </div>
+            </div>
+            <div class="hidden md:flex items-center space-x-3">
+                <span class="px-3 py-1 bg-blue-500/10 text-blue-400 border border-blue-500/20 text-xs font-semibold rounded-full">총사업비 42.2억원</span>
+                <span class="px-3 py-1 bg-emerald-500/10 text-emerald-400 border border-emerald-500/20 text-xs font-semibold rounded-full">준공: 2026.09.30</span>
+            </div>
+        </div>
+    </header>
+    <!-- 메인 컨테이너 -->
+    <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-10">
+        <!-- 프로젝트 소개 / 요약 배너 -->
+        <section class="bg-gradient-to-r from-blue-900/60 to-slate-800 border border-blue-500/30 rounded-3xl p-6 sm:p-8 shadow-2xl relative overflow-hidden">
+            <div class="absolute right-0 top-0 translate-x-10 -translate-y-10 w-96 h-96 bg-blue-500/10 rounded-full blur-3xl pointer-events-none"></div>
+            <div class="relative z-10 grid grid-cols-1 lg:grid-cols-3 gap-6 items-center">
+                <div class="lg:col-span-2 space-y-3">
+                    <span class="text-blue-400 font-semibold text-xs tracking-wider uppercase bg-blue-950/80 px-3 py-1 rounded-md border border-blue-500/30">부서 지식 자산화 마스터 뷰</span>
+                    <h2 class="text-2xl sm:text-3xl font-bold text-white">현장 작업자별 복잡한 폴더 구조를 한눈에 조망합니다</h2>
+                    <p class="text-slate-300 text-sm sm:text-base leading-relaxed">
+                        1년간 진행된 비탈면 안정성평가 및 설계 성과품을 공종별·단계별로 완벽히 구조화하였습니다. 토질부서 내 자료 공유 시 아래 버튼을 통해 T방 원본 디렉토리로 즉시 접근하실 수 있습니다.
+                    </p>
+                </div>
+                <div class="bg-slate-900/80 p-5 rounded-2xl border border-slate-700/80 space-y-3">
+                    <div class="flex items-center justify-between text-xs text-slate-400 border-b border-slate-800 pb-2">
+                        <span>프로젝트 연장</span>
+                        <span class="text-white font-bold">L = 약 490m</span>
+                    </div>
+                    <div class="flex items-center justify-between text-xs text-slate-400 border-b border-slate-800 pb-2">
+                        <span>최대 높이</span>
+                        <span class="text-white font-bold">H = 약 25m</span>
+                    </div>
+                    <div class="flex items-center justify-between text-xs text-slate-400">
+                        <span>적용 공법</span>
+                        <span class="text-blue-400 font-bold">패널식 옹벽 + 앵커 + 배수공</span>
+                    </div>
+                </div>
+            </div>
+        </section>
+        <!-- 6개 장(Chapter) 그리드 대시보드 -->
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+            <!-- I. 과업 개요 -->
+            <div class="bg-slate-800/90 border border-slate-700 rounded-2xl p-6 flex flex-col justify-between hover:border-blue-500/50 transition-all shadow-xl group">
+                <div class="space-y-4">
+                    <div class="flex items-center justify-between">
+                        <span class="w-10 h-10 rounded-xl bg-blue-600/20 text-blue-400 flex items-center justify-center font-bold text-lg border border-blue-500/30 group-hover:scale-110 transition-transform">I</span>
+                        <span class="text-xs text-slate-400 bg-slate-900 px-2.5 py-1 rounded-md border border-slate-700">기초 현황</span>
+                    </div>
+                    <div>
+                        <h3 class="text-lg font-bold text-white">과업 개요 및 추진현황</h3>
+                        <p class="text-xs text-slate-400 mt-1">인천광역시 중구 운북동 산283-5 일원</p>
+                    </div>
+                    <ul class="text-xs text-slate-300 space-y-2 bg-slate-900/50 p-3 rounded-xl border border-slate-800">
+                        <li class="flex items-center space-x-2"><i class="fa-solid fa-check text-blue-400"></i><span><b>목적:</b> 공항입구 JCT R-B구간 비탈면 안정성 확보</span></li>
+                        <li class="flex items-center space-x-2"><i class="fa-solid fa-check text-blue-400"></i><span><b>범위:</b> A구간(140m), B구간(350m)</span></li>
+                        <li class="flex items-center space-x-2"><i class="fa-solid fa-check text-blue-400"></i><span><b>수행사:</b> (주)이산 / 발주처: 신공항하이웨이(주)</span></li>
+                    </ul>
+                </div>
+                <div class="mt-6 pt-4 border-t border-slate-700/80">
+                    <button onclick="copyPath('T:\\# 3팀 모음 #\\03 과업별\\★★ 토질\\01 인천국제공항고속도로 공항입구JCT R-B구간 비탈면 안정성평가 및 보수보강 설계용역\\01 행정자료')" class="w-full bg-slate-700 hover:bg-blue-600 text-white text-xs font-semibold py-2.5 px-4 rounded-xl transition-all flex items-center justify-center space-x-2 shadow-md">
+                        <i class="fa-solid fa-folder-open"></i>
+                        <span>T방 폴더 열기 (경로 복사)</span>
+                    </button>
+                </div>
+            </div>
+            <!-- II. 비탈면 조사 현황 -->
+            <div class="bg-slate-800/90 border border-slate-700 rounded-2xl p-6 flex flex-col justify-between hover:border-blue-500/50 transition-all shadow-xl group">
+                <div class="space-y-4">
+                    <div class="flex items-center justify-between">
+                        <span class="w-10 h-10 rounded-xl bg-indigo-600/20 text-indigo-400 flex items-center justify-center font-bold text-lg border border-indigo-500/30 group-hover:scale-110 transition-transform">II</span>
+                        <span class="text-xs text-slate-400 bg-slate-900 px-2.5 py-1 rounded-md border border-slate-700">조사 및 시험</span>
+                    </div>
+                    <div>
+                        <h3 class="text-lg font-bold text-white">비탈면 조사 현황</h3>
+                        <p class="text-xs text-slate-400 mt-1">지반조사, 손상 상태 및 물리탐사</p>
+                    </div>
+                    <ul class="text-xs text-slate-300 space-y-2 bg-slate-900/50 p-3 rounded-xl border border-slate-800">
+                        <li class="flex items-center space-x-2"><i class="fa-solid fa-check text-indigo-400"></i><span><b>지반조사:</b> 시추조사 2공 (NX), 공내전단시험</span></li>
+                        <li class="flex items-center space-x-2"><i class="fa-solid fa-check text-indigo-400"></i><span><b>손상조사:</b> 표면 유실, 토사 배부름, 수목 전도 현상</span></li>
+                        <li class="flex items-center space-x-2"><i class="fa-solid fa-check text-indigo-400"></i><span><b>원인:</b> 시간 경과 및 집중호우로 인한 지표수 유입</span></li>
+                    </ul>
+                </div>
+                <div class="mt-6 pt-4 border-t border-slate-700/80">
+                    <button onclick="copyPath('T:\# 3팀 모음 #\03 과업별\★★ 토질\01 인천국제공항고속도로 공항입구JCT R-B구간 비탈면 안정성평가 및 보수보강 설계용역\05 지반조사')" class="w-full bg-slate-700 hover:bg-indigo-600 text-white text-xs font-semibold py-2.5 px-4 rounded-xl transition-all flex items-center justify-center space-x-2 shadow-md">
+                        <i class="fa-solid fa-folder-open"></i>
+                        <span>T방 폴더 열기 (경로 복사)</span>
+                    </button>
+                </div>
+            </div>
+            <!-- III. 안정성 검토 및 원인분석 -->
+            <div class="bg-slate-800/90 border border-slate-700 rounded-2xl p-6 flex flex-col justify-between hover:border-blue-500/50 transition-all shadow-xl group">
+                <div class="space-y-4">
+                    <div class="flex items-center justify-between">
+                        <span class="w-10 h-10 rounded-xl bg-purple-600/20 text-purple-400 flex items-center justify-center font-bold text-lg border border-purple-500/30 group-hover:scale-110 transition-transform">III</span>
+                        <span class="text-xs text-slate-400 bg-slate-900 px-2.5 py-1 rounded-md border border-slate-700">해석 및 검토</span>
+                    </div>
+                    <div>
+                        <h3 class="text-lg font-bold text-white">안정성 검토 및 원인분석</h3>
+                        <p class="text-xs text-slate-400 mt-1">토사 및 암반 비탈면 한계평형해석</p>
+                    </div>
+                    <ul class="text-xs text-slate-300 space-y-2 bg-slate-900/50 p-3 rounded-xl border border-slate-800">
+                        <li class="flex items-center space-x-2"><i class="fa-solid fa-check text-purple-400"></i><span><b>지반정수:</b> 공내전단시험 결과 반영 (풍화토 N≤30 구분)</span></li>
+                        <li class="flex items-center space-x-2"><i class="fa-solid fa-check text-purple-400"></i><span><b>공법 비교:</b> 패널식 옹벽 공법이 경제성·시공성 우수</span></li>
+                        <li class="flex items-center space-x-2"><i class="fa-solid fa-check text-purple-400"></i><span><b>암반 구간:</b> 평사투영해석 및 한계평형해석 기준 만족</span></li>
+                    </ul>
+                </div>
+                <div class="mt-6 pt-4 border-t border-slate-700/80">
+                    <button onclick="copyPath('T:\# 3팀 모음 #\03 과업별\★★ 토질\01 인천국제공항고속도로 공항입구JCT R-B구간 비탈면 안정성평가 및 보수보강 설계용역\06 성과품(★)')" class="w-full bg-slate-700 hover:bg-purple-600 text-white text-xs font-semibold py-2.5 px-4 rounded-xl transition-all flex items-center justify-center space-x-2 shadow-md">
+                        <i class="fa-solid fa-folder-open"></i>
+                        <span>T방 폴더 열기 (경로 복사)</span>
+                    </button>
+                </div>
+            </div>
+            <!-- IV. 대책 수립 및 실시설계 현황 -->
+            <div class="bg-slate-800/90 border border-slate-700 rounded-2xl p-6 flex flex-col justify-between hover:border-blue-500/50 transition-all shadow-xl group">
+                <div class="space-y-4">
+                    <div class="flex items-center justify-between">
+                        <span class="w-10 h-10 rounded-xl bg-emerald-600/20 text-emerald-400 flex items-center justify-center font-bold text-lg border border-emerald-500/30 group-hover:scale-110 transition-transform">IV</span>
+                        <span class="text-xs text-slate-400 bg-slate-900 px-2.5 py-1 rounded-md border border-slate-700">실시설계</span>
+                    </div>
+                    <div>
+                        <h3 class="text-lg font-bold text-white">대책 수립 및 실시설계</h3>
+                        <p class="text-xs text-slate-400 mt-1">토공, 패널식 옹벽, 배수공, 부대시설</p>
+                    </div>
+                    <ul class="text-xs text-slate-300 space-y-2 bg-slate-900/50 p-3 rounded-xl border border-slate-800">
+                        <li class="flex items-center space-x-2"><i class="fa-solid fa-check text-emerald-400"></i><span><b>패널식 옹벽:</b> A구간(119m), B구간(172m) 적용</span></li>
+                        <li class="flex items-center space-x-2"><i class="fa-solid fa-check text-emerald-400"></i><span><b>배수공:</b> U형측구 Type-1(917m), Type-2(112m)</span></li>
+                        <li class="flex items-center space-x-2"><i class="fa-solid fa-check text-emerald-400"></i><span><b>부대공:</b> 낙석방지망(837m²), 염수분사장치(100m)</span></li>
+                    </ul>
+                </div>
+                <div class="mt-6 pt-4 border-t border-slate-700/80">
+                    <button onclick="copyPath('T:\\# 3팀 모음 #\\03 과업별\\★★ 토질\\01 인천국제공항고속도로 공항입구JCT R-B구간 비탈면 안정성평가 및 보수보강 설계용역\\04 실시설계')" class="w-full bg-slate-700 hover:bg-emerald-600 text-white text-xs font-semibold py-2.5 px-4 rounded-xl transition-all flex items-center justify-center space-x-2 shadow-md">
+                        <i class="fa-solid fa-folder-open"></i>
+                        <span>T방 폴더 열기 (경로 복사)</span>
+                    </button>
+                </div>
+            </div>
+            <!-- V. 기술자문 결과 -->
+            <div class="bg-slate-800/90 border border-slate-700 rounded-2xl p-6 flex flex-col justify-between hover:border-blue-500/50 transition-all shadow-xl group">
+                <div class="space-y-4">
+                    <div class="flex items-center justify-between">
+                        <span class="w-10 h-10 rounded-xl bg-amber-600/20 text-amber-400 flex items-center justify-center font-bold text-lg border border-amber-500/30 group-hover:scale-110 transition-transform">V</span>
+                        <span class="text-xs text-slate-400 bg-slate-900 px-2.5 py-1 rounded-md border border-slate-700">기술 검토</span>
+                    </div>
+                    <div>
+                        <h3 class="text-lg font-bold text-white">기술자문 결과 및 반영</h3>
+                        <p class="text-xs text-slate-400 mt-1">공법선정 및 마무리단계 자문 조치</p>
+                    </div>
+                    <ul class="text-xs text-slate-300 space-y-2 bg-slate-900/50 p-3 rounded-xl border border-slate-800">
+                        <li class="flex items-center space-x-2"><i class="fa-solid fa-check text-amber-400"></i><span><b>공법선정 자문:</b> 패널식 옹벽 및 배수계획 적정성 검토 (반영완료)</span></li>
+                        <li class="flex items-center space-x-2"><i class="fa-solid fa-check text-amber-400"></i><span><b>마무리 자문:</b> 상부 자연비탈면 안정성 검토 및 계측계획 추가</span></li>
+                        <li class="flex items-center space-x-2"><i class="fa-solid fa-check text-amber-400"></i><span><b>내역 반영:</b> 록볼트/낙석방지망 제거 및 가로등 이설 반영</span></li>
+                    </ul>
+                </div>
+                <div class="mt-6 pt-4 border-t border-slate-700/80">
+                    <button onclick="copyPath('T:\# 3팀 모음 #\03 과업별\★★ 토질\01 인천국제공항고속도로 공항입구JCT R-B구간 비탈면 안정성평가 및 보수보강 설계용역\06 성과품(★)\3차 성과품_(최종)(★)" class="w-full bg-slate-700 hover:bg-amber-600 text-white text-xs font-semibold py-2.5 px-4 rounded-xl transition-all flex items-center justify-center space-x-2 shadow-md">
+                        <i class="fa-solid fa-folder-open"></i>
+                        <span>T방 폴더 열기 (경로 복사)</span>
+                    </button>
+                </div>
+            </div>
+            <!-- VI. 공사비 -->
+            <div class="bg-slate-800/90 border border-slate-700 rounded-2xl p-6 flex flex-col justify-between hover:border-blue-500/50 transition-all shadow-xl group">
+                <div class="space-y-4">
+                    <div class="flex items-center justify-between">
+                        <span class="w-10 h-10 rounded-xl bg-rose-600/20 text-rose-400 flex items-center justify-center font-bold text-lg border border-rose-500/30 group-hover:scale-110 transition-transform">VI</span>
+                        <span class="text-xs text-slate-400 bg-slate-900 px-2.5 py-1 rounded-md border border-slate-700">사업비 산정</span>
+                    </div>
+                    <div>
+                        <h3 class="text-lg font-bold text-white">공사비 및 내역 산정</h3>
+                        <p class="text-xs text-slate-400 mt-1">총사업비 42.2억원 (최종 3차)</p>
+                    </div>
+                    <ul class="text-xs text-slate-300 space-y-2 bg-slate-900/50 p-3 rounded-xl border border-slate-800">
+                        <li class="flex items-center space-x-2"><i class="fa-solid fa-check text-rose-400"></i><span><b>총사업비:</b> 42.2억원 (직접공사비 24.7억원 포함)</span></li>
+                        <li class="flex items-center space-x-2"><i class="fa-solid fa-check text-rose-400"></i><span><b>옹벽공사비:</b> 19.5억원 (패널식 옹벽 A/B비탈면)</span></li>
+                        <li class="flex items-center space-x-2"><i class="fa-solid fa-check text-rose-400"></i><span><b>변동 요인:</b> 해석 세분화로 보강구간 조정 (1차 53.9억 → 최종 42.2억)</span></li>
+                    </ul>
+                </div>
+                <div class="mt-6 pt-4 border-t border-slate-700/80">
+                    <button onclick="copyPath('T:\\# 3팀 모음 #\\03 과업별\\★★ 토질\\01 인천국제공항고속도로 공항입구JCT R-B구간 비탈면 안정성평가 및 보수보강 설계용역\\06 공사비내역')" class="w-full bg-slate-700 hover:bg-rose-600 text-white text-xs font-semibold py-2.5 px-4 rounded-xl transition-all flex items-center justify-center space-x-2 shadow-md">
+                        <i class="fa-solid fa-folder-open"></i>
+                        <span>T방 폴더 열기 (경로 복사)</span>
+                    </button>
+                </div>
+            </div>
+        </div>
+        <!-- 하단 성과품 시각화 갤러리 섹션 -->
+        <section class="bg-slate-800/90 border border-slate-700 rounded-3xl p-6 sm:p-8 space-y-6">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                <div>
+                    <h3 class="text-xl font-bold text-white flex items-center space-x-2">
+                        <i class="fa-solid fa-images text-blue-400"></i>
+                        <span>핵심 설계 및 도면 성과품 뷰어</span>
+                    </h3>
+                    <p class="text-xs text-slate-400 mt-1">보고서에 수록된 주요 도면 및 현장 조사 이미지를 클릭하여 상세 폴더에 접근하세요.</p>
+                </div>
+                <button onclick="copyPath('T:\\# 3팀 모음 #\\03 과업별\\★★ 토질\\01 인천국제공항고속도로 공항입구JCT R-B구간 비탈면 안정성평가 및 보수보강 설계용역\\04 실시설계\\도면_전개도')" class="bg-blue-600 hover:bg-blue-500 text-white text-xs font-semibold px-4 py-2.5 rounded-xl transition-all shadow-lg shadow-blue-600/30 flex items-center space-x-2">
+                    <i class="fa-solid fa-network-wired"></i>
+                    <span>T방 전체 도면 디렉토리 복사</span>
+                </button>
+            </div>
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                <!-- 카드 1 -->
+                <div class="bg-slate-900 border border-slate-700 rounded-2xl overflow-hidden group">
+                    <div class="h-40 bg-slate-800 relative flex items-center justify-center overflow-hidden">
+                        <img src="https://placehold.co/600x400/1e293b/94a3b8?text=A+B+Section+Plan" alt="평면도" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500 opacity-80">
+                        <span class="absolute bottom-3 left-3 bg-slate-900/90 text-blue-400 text-xs font-mono px-2.5 py-1 rounded-md border border-slate-700">공사계획 평면도</span>
+                    </div>
+                    <div class="p-4 space-y-2">
+                        <h4 class="font-bold text-sm text-white">A·B구간 공사계획 평면도</h4>
+                        <p class="text-xs text-slate-400">STA. 0+540 ~ 1+120 구간 패널식 옹벽 및 배수시설 배치 계획</p>
+                    </div>
+                </div>
+                <!-- 카드 2 -->
+                <div class="bg-slate-900 border border-slate-700 rounded-2xl overflow-hidden group">
+                    <div class="h-40 bg-slate-800 relative flex items-center justify-center overflow-hidden">
+                        <img src="https://placehold.co/600x400/1e293b/94a3b8?text=Panel+Retaining+Wall" alt="옹벽전개도" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500 opacity-80">
+                        <span class="absolute bottom-3 left-3 bg-slate-900/90 text-emerald-400 text-xs font-mono px-2.5 py-1 rounded-md border border-slate-700">옹벽 전개도</span>
+                    </div>
+                    <div class="p-4 space-y-2">
+                        <h4 class="font-bold text-sm text-white">패널식 옹벽 전개도 및 단면</h4>
+                        <p class="text-xs text-slate-400">A구간(119m, 4단) 및 B구간(172m) 앵커 제원 및 높이별 상세 단면</p>
+                    </div>
+                </div>
+                <!-- 카드 3 -->
+                <div class="bg-slate-900 border border-slate-700 rounded-2xl overflow-hidden group">
+                    <div class="h-40 bg-slate-800 relative flex items-center justify-center overflow-hidden">
+                        <img src="https://placehold.co/600x400/1e293b/94a3b8?text=Slope+Stability+Analysis" alt="안정성검토" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500 opacity-80">
+                        <span class="absolute bottom-3 left-3 bg-slate-900/90 text-purple-400 text-xs font-mono px-2.5 py-1 rounded-md border border-slate-700">안정성 해석</span>
+                    </div>
+                    <div class="p-4 space-y-2">
+                        <h4 class="font-bold text-sm text-white">비탈면 안정성 해석 결과</h4>
+                        <p class="text-xs text-slate-400">건기·우기·지진시 한계평형해석 안전율 검토 (기준 만족 확인)</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+    <!-- 푸터 -->
+    <footer class="bg-slate-800 border-t border-slate-700 mt-16 py-8 text-center text-xs text-slate-400">
+        <p>인천국제공항고속도로 공항입구 JCT RAMP-B 비탈면 안정성평가 및 보수·보강 설계용역 최종보고회 성과품 대시보드</p>
+        <p class="mt-1">© 2026 신공항하이웨이(주) / 부서장 주도 지식 자산화 시스템</p>
+    </footer>
+    <!-- 자바스크립트 상호작용 로직 -->
+    <script>
+        function copyPath(pathStr) {
+            const textArea = document.createElement("textarea");
+            textArea.value = pathStr;
+            document.body.appendChild(textArea);
+            textArea.select();
+            try {
+                document.execCommand('copy');
+                showToast(pathStr);
+            } catch (err) {
+                console.error('경로 복사 실패:', err);
+            }
+            document.body.removeChild(textArea);
+        }
+        function showToast(path) {
+            const toast = document.getElementById('toast');
+            const toastPath = document.getElementById('toast-path');
+            toastPath.textContent = path;
+            
+            toast.classList.remove('translate-y-20', 'opacity-0');
+            toast.classList.add('translate-y-0', 'opacity-100');
+            setTimeout(() => {
+                toast.classList.remove('translate-y-0', 'opacity-100');
+                toast.classList.add('translate-y-20', 'opacity-0');
+            }, 3000);
+        }
+    </script>
+</body>
+</html>

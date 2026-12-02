@@ -1,0 +1,351 @@
+<header class="bg-slate-900 text-white shadow-md">
+    <div class="max-w-7xl mx-auto px-4 py-6 flex flex-col md:flex-row justify-between items-center">
+        <div>
+            <span class="bg-blue-600 text-xs font-semibold px-3 py-1 rounded-full uppercase tracking-wider">엔지니어링 실무 매뉴얼</span>
+            <h1 class="text-2xl md:text-3xl font-bold mt-2">용역 착수계 제출 및 업무 가이드</h1>
+        </div>
+        
+        <!-- 바로 이 위치에 돌아가기 버튼을 넣어주세요! -->
+        <div class="mt-4 md:mt-0">
+            <a href="총괄프로젝트.html" class="inline-flex items-center gap-2 bg-slate-800 hover:bg-slate-700 text-white text-xs font-semibold px-4 py-2.5 rounded-xl transition border border-slate-700 shadow-md">
+                <i class="fa-solid fa-arrow-left"></i>
+                <span>총괄 마스터 허브로</span>
+            </a>
+        </div>
+    </div>
+</header>
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>비탈면 절토부 옹벽 특정공법 비교 및 적정성 검토 대시보드</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    colors: {
+                        brand: {
+                            50: '#f0fdf4',
+                            100: '#dcfce7',
+                            500: '#22c55e',
+                            600: '#16a34a',
+                            700: '#15803d',
+                            800: '#166534',
+                            900: '#14532d',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Noto+Sans+KR:wght@300;400;500;700&display=swap" rel="stylesheet">
+    <style>
+        body { font-family: 'Noto Sans KR', 'Inter', sans-serif; }
+    </style>
+</head>
+<body class="bg-slate-100 text-slate-800 dark:bg-slate-900 dark:text-slate-100 min-h-screen flex flex-col transition-colors duration-200">
+
+    <!-- 상단 헤더 -->
+    <header class="bg-white dark:bg-slate-800 border-b border-slate-200 dark:border-slate-700 px-6 py-4 flex items-center justify-between shadow-sm z-10 flex-wrap gap-4">
+        <div class="flex items-center space-x-3">
+            <div class="bg-brand-600 text-white p-2.5 rounded-xl shadow-md">
+                <i class="fa-solid fa-mountain-sun text-xl"></i>
+            </div>
+            <div>
+                <span class="text-xs font-semibold text-brand-600 dark:text-brand-400 tracking-wider uppercase">인천국제공항고속도로 비탈면 안정성평가 설계용역</span>
+                <h1 class="text-xl font-bold">비탈면 절토부 옹벽 특정공법 비교 및 적정성 검토 대시보드</h1>
+            </div>
+        </div>
+        <div class="flex items-center space-x-3">
+            <div class="hidden md:flex items-center space-x-2 text-xs bg-slate-100 dark:bg-slate-700 px-3 py-1.5 rounded-lg border border-slate-200 dark:border-slate-600">
+                <i class="fa-regular fa-folder-open text-brand-500"></i>
+                <span>특정공법 심의 및 비교 검토</span>
+            </div>
+            <button onclick="toggleDarkMode()" class="p-2.5 rounded-xl bg-slate-100 dark:bg-slate-700 hover:bg-slate-200 dark:hover:bg-slate-600 transition-colors" title="다크모드 토글">
+                <i id="theme-icon" class="fa-solid fa-moon text-slate-600 dark:text-yellow-400"></i>
+            </button>
+        </div>
+    </header>
+
+    <!-- 메인 레이아웃 (좌우 2분할) -->
+    <main class="flex-1 flex flex-col lg:flex-row p-4 gap-6 max-w-[1700px] w-full mx-auto items-start">
+        
+        <!-- 왼쪽 패널: 목차, 실무 체크리스트, 폴더열기 버튼 -->
+        <aside class="w-full lg:w-3/12 flex flex-col space-y-6 sticky top-4">
+            
+            <!-- 목차 및 빠른 이동 -->
+            <div class="bg-white dark:bg-slate-800 p-5 rounded-2xl shadow-sm border border-slate-200 dark:border-slate-700">
+                <h2 class="font-bold text-slate-900 dark:text-slate-100 border-b border-slate-100 dark:border-slate-700 pb-3 mb-4 flex items-center gap-2">
+                    <i class="fa-solid fa-list text-brand-500"></i>
+                    목차 및 빠른 이동
+                </h2>
+                <nav class="space-y-1.5 text-sm font-medium text-slate-600 dark:text-slate-300">
+                    <a href="#section-status" class="block p-2.5 rounded-xl hover:bg-brand-50 dark:hover:bg-brand-900/30 hover:text-brand-600 dark:hover:text-brand-400 transition">1. 특정공법 적용 현황</a>
+                    <a href="#section-comparison" class="block p-2.5 rounded-xl hover:bg-brand-50 dark:hover:bg-brand-900/30 hover:text-brand-600 dark:hover:text-brand-400 transition">2. 일반공법 및 특정공법 비교</a>
+                    <a href="#section-vendors" class="block p-2.5 rounded-xl hover:bg-brand-50 dark:hover:bg-brand-900/30 hover:text-brand-600 dark:hover:text-brand-400 transition">3. 업체현황 (절토부 옹벽 32개사)</a>
+                </nav>
+            </div>
+
+            <!-- 실무 핵심 체크리스트 -->
+            <div class="bg-brand-600 text-white p-5 rounded-2xl shadow-md">
+                <h3 class="font-bold text-base mb-2 flex items-center gap-2">
+                    <i class="fa-solid fa-clipboard-check"></i>
+                    실무 핵심 체크리스트
+                </h3>
+                <p class="text-xs text-brand-100 mb-3">특정공법 선정 및 심의 시 필수 확인 사항입니다.</p>
+                <ul class="space-y-2 text-xs text-brand-50">
+                    <li class="flex items-center gap-2"><input type="checkbox" checked class="rounded text-brand-600 focus:ring-0"> 토공분야 설계단계 심의항목 부합 여부</li>
+                    <li class="flex items-center gap-2"><input type="checkbox" checked class="rounded text-brand-600 focus:ring-0"> Top-Down 방식 시공성 및 안전성 검토</li>
+                    <li class="flex items-center gap-2"><input type="checkbox" checked class="rounded text-brand-600 focus:ring-0"> 철도기술톡톡 최신 등록 업체 유효성 확인</li>
+                    <li class="flex items-center gap-2"><input type="checkbox" checked class="rounded text-brand-600 focus:ring-0"> 경제성(공사비 및 공기) 비교 검토 완료</li>
+                </ul>
+            </div>
+
+            <!-- 왼쪽 하단: 폴더열기 (경로복사) 버튼 영역 -->
+            <div class="bg-white dark:bg-slate-800 p-5 rounded-2xl shadow-sm border border-slate-200 dark:border-slate-700">
+                <h3 class="font-bold text-slate-900 dark:text-slate-100 text-sm mb-2 flex items-center gap-2">
+                    <i class="fa-solid fa-folder-tree text-brand-500"></i>
+                    공법비교표 참고자료 폴더
+                </h3>
+                <p class="text-xs text-slate-500 dark:text-slate-400 mb-3">공법비교표 참고자료 네트워크 경로를 복사합니다.</p>
+                <button onclick="openPathModal()" class="w-full bg-slate-900 hover:bg-slate-800 text-white font-medium text-xs py-2.5 px-3 rounded-xl transition flex items-center justify-center gap-2 shadow-sm cursor-pointer">
+                    <i class="fa-solid fa-copy text-brand-400"></i>
+                    폴더열기(경로복사)
+                </button>
+            </div>
+
+        </aside>
+
+        <!-- 오른쪽 패널: 비교표 및 업체현황 표 -->
+        <section class="w-full lg:w-9/12 flex flex-col space-y-6">
+
+            <!-- Section 1: 특정공법 적용 현황 -->
+            <div id="section-status" class="bg-white dark:bg-slate-800 p-6 rounded-2xl shadow-sm border border-slate-200 dark:border-slate-700">
+                <div class="flex items-center gap-2 mb-4 pb-3 border-b border-slate-100 dark:border-slate-700">
+                    <span class="w-3 h-3 rounded-full bg-brand-500 inline-block"></span>
+                    <h2 class="text-lg font-bold text-slate-900 dark:text-slate-100">1. 특정공법 적용 현황 (토공분야 설계단계 심의항목)</h2>
+                </div>
+                <p class="text-xs text-slate-500 dark:text-slate-400 mb-4">토공분야 설계단계 특정공법 심의대상 중 절토부 옹벽(비탈면보강공법)에 대한 적용 현황입니다[cite: 18].</p>
+
+                <div class="overflow-x-auto">
+                    <table class="w-full text-left border-collapse text-xs">
+                        <thead>
+                            <tr class="bg-slate-50 dark:bg-slate-700/50 text-slate-600 dark:text-slate-300 uppercase border-b border-slate-200 dark:border-slate-700">
+                                <th class="p-3 font-semibold">대분류</th>
+                                <th class="p-3 font-semibold">중분류</th>
+                                <th class="p-3 font-semibold">세분류</th>
+                                <th class="p-3 font-semibold text-center">설계 적용여부</th>
+                                <th class="p-3 font-semibold text-center">특정공법 적용여부</th>
+                                <th class="p-3 font-semibold">비고</th>
+                            </tr>
+                        </thead>
+                        <tbody class="divide-y divide-slate-200 dark:divide-slate-700">
+                            <tr class="hover:bg-slate-50 dark:hover:bg-slate-700/30">
+                                <td class="p-3 font-medium text-slate-800 dark:text-slate-200" rowspan="2">비탈면보강공법</td>
+                                <td class="p-3">깎기부 옹벽</td>
+                                <td class="p-3">-</td>
+                                <td class="p-3 text-center font-bold text-brand-600">O</td>
+                                <td class="p-3 text-center font-bold text-brand-600">O (적용)</td>
+                                <td class="p-3 text-slate-500">전공구 대상[cite: 18]</td>
+                            </tr>
+                            <tr class="hover:bg-slate-50 dark:hover:bg-slate-700/30">
+                                <td class="p-3">가시설 토류판</td>
+                                <td class="p-3">도심지 대규모 가시설</td>
+                                <td class="p-3 text-center">-</td>
+                                <td class="p-3 text-center">-</td>
+                                <td class="p-3 text-slate-500">-</td>
+                            </tr>
+                            <tr class="hover:bg-slate-50 dark:hover:bg-slate-700/30">
+                                <td class="p-3 font-medium text-slate-800 dark:text-slate-200">가설 앵커공법 / 그라우팅공법</td>
+                                <td class="p-3">제거식용 / 저압·고압그라우팅</td>
+                                <td class="p-3">-</td>
+                                <td class="p-3 text-center">-</td>
+                                <td class="p-3 text-center">가시설 별도 보고</td>
+                                <td class="p-3 text-slate-500">9공구 등[cite: 18]</td>
+                            </tr>
+                            <tr class="hover:bg-slate-50 dark:hover:bg-slate-700/30">
+                                <td class="p-3 font-medium text-slate-800 dark:text-slate-200">표층 처리공법</td>
+                                <td class="p-3">-</td>
+                                <td class="p-3">-</td>
+                                <td class="p-3 text-center text-red-500 font-bold">X</td>
+                                <td class="p-3 text-center text-red-500 font-bold">X</td>
+                                <td class="p-3 text-slate-500">-</td>
+                            </tr>
+                            <tr class="hover:bg-slate-50 dark:hover:bg-slate-700/30">
+                                <td class="p-3 font-medium text-slate-800 dark:text-slate-200">연약지반 개량공법</td>
+                                <td class="p-3">프리로딩</td>
+                                <td class="p-3">-</td>
+                                <td class="p-3 text-center text-red-500 font-bold">X</td>
+                                <td class="p-3 text-center text-red-500 font-bold">X</td>
+                                <td class="p-3 text-slate-500">4, 8공구[cite: 18]</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- Section 2: 일반공법 및 특정공법 비교 -->
+            <div id="section-comparison" class="bg-white dark:bg-slate-800 p-6 rounded-2xl shadow-sm border border-slate-200 dark:border-slate-700">
+                <div class="flex items-center gap-2 mb-4 pb-3 border-b border-slate-100 dark:border-slate-700">
+                    <span class="w-3 h-3 rounded-full bg-brand-500 inline-block"></span>
+                    <h2 class="text-lg font-bold text-slate-900 dark:text-slate-100">2. 일반공법 및 특정공법 비교 (절토부 옹벽)</h2>
+                </div>
+                <p class="text-xs text-slate-500 dark:text-slate-400 mb-4">현장타설 일반 계단식 옹벽과 패널형 옹벽(특정공법)의 기술성, 경제성, 시공성 비교 분석 표입니다[cite: 18].</p>
+
+                <div class="overflow-x-auto">
+                    <table class="w-full text-left border-collapse text-xs">
+                        <thead>
+                            <tr class="bg-slate-50 dark:bg-slate-700/50 text-slate-600 dark:text-slate-300 uppercase border-b border-slate-200 dark:border-slate-700">
+                                <th class="p-3 font-semibold w-24">구분</th>
+                                <th class="p-3 font-semibold text-brand-600 dark:text-brand-400">패널형 옹벽 (특정공법)</th>
+                                <th class="p-3 font-semibold text-slate-700 dark:text-slate-200">일반공법 (현장타설 계단식 옹벽)</th>
+                            </tr>
+                        </thead>
+                        <tbody class="divide-y divide-slate-200 dark:divide-slate-700">
+                            <tr class="hover:bg-slate-50 dark:hover:bg-slate-700/30">
+                                <td class="p-3 font-bold text-slate-800 dark:text-slate-200">공법개요</td>
+                                <td class="p-3 text-slate-700 dark:text-slate-300">원지반에 영구앵커를 설치한 후 전단판인 PC 패널에 Pre-Stress를 가하여 전단저항력을 증가시키는 주동보강 공법 (하향식 Top-down 시공 가능)[cite: 18]</td>
+                                <td class="p-3 text-slate-700 dark:text-slate-300">절취면 전면에 일정 높이로 콘크리트 벽체를 1단씩 현장타설하고 앵커를 삽입, 벽체를 형성하여 안정화 (상향식 Down-Top 시공)[cite: 18]</td>
+                            </tr>
+                            <tr class="hover:bg-slate-50 dark:hover:bg-slate-700/30">
+                                <td class="p-3 font-bold text-slate-800 dark:text-slate-200">장점</td>
+                                <td class="p-3 text-slate-700 dark:text-slate-300">
+                                    <ul class="list-disc list-inside space-y-1">
+                                        <li>하향식(Top-down) 시공으로 원지반 절취 최소화 및 환경친화적</li>
+                                        <li>Panel 크기가 크고 기초 및 패널 배면 콘크리트 타설 작업이 없어 공기 단축</li>
+                                        <li>소단부 식재 가능 및 시각적 미관 우수[cite: 18]</li>
+                                    </ul>
+                                </td>
+                                <td class="p-3 text-slate-700 dark:text-slate-300">
+                                    <ul class="list-disc list-inside space-y-1">
+                                        <li>국부적 사면붕괴에 유리</li>
+                                        <li>국소적인 보강에 유리[cite: 18]</li>
+                                    </ul>
+                                </td>
+                            </tr>
+                            <tr class="hover:bg-slate-50 dark:hover:bg-slate-700/30">
+                                <td class="p-3 font-bold text-slate-800 dark:text-slate-200">단점</td>
+                                <td class="p-3 text-slate-700 dark:text-slate-300">급 곡선부 시공 어려움[cite: 18]</td>
+                                <td class="p-3 text-slate-700 dark:text-slate-300">
+                                    <ul class="list-disc list-inside space-y-1">
+                                        <li>별도의 배수공 설치 필요, 소단 식재 불가</li>
+                                        <li>현장타설로 공기 과다 및 거푸집/천공 등 시공성 불리</li>
+                                        <li>시각적 위화감 조성으로 경관성 불량[cite: 18]</li>
+                                    </ul>
+                                </td>
+                            </tr>
+                            <tr class="hover:bg-slate-50 dark:hover:bg-slate-700/30">
+                                <td class="p-3 font-bold text-slate-800 dark:text-slate-200">개략공사비</td>
+                                <td class="p-3 font-semibold text-brand-600 dark:text-brand-400">549,000원 / m² (최근 특정공법 심의결과)[cite: 18]</td>
+                                <td class="p-3 font-semibold text-slate-700 dark:text-slate-200">450,000원 / m²[cite: 18]</td>
+                            </tr>
+                            <tr class="hover:bg-slate-50 dark:hover:bg-slate-700/30">
+                                <td class="p-3 font-bold text-slate-800 dark:text-slate-200">공법개수 (업체수)</td>
+                                <td class="p-3 text-slate-700 dark:text-slate-300" colspan="2">45건 (등록 업체수 32개사, 철도기술톡톡 2023.03 기준)[cite: 18]</td>
+                            </tr>
+                            <tr class="bg-brand-50/50 dark:bg-brand-950/30">
+                                <td class="p-3 font-bold text-brand-900 dark:text-brand-200">검토의견</td>
+                                <td class="p-3 text-brand-900 dark:text-brand-200" colspan="2">
+                                    일반 계단식 옹벽의 경우 Down-Top 방식 시공 중 임시비탈면 안정성 불안 및 콘크리트 양생기간에 따른 공기지연 우려가 있음. 절취 후 빠른 보강이 가능한 Top-Down 방식이 적합하고, 가시설이 불필요하여 시공성·경제성·장기안정성 확보 및 환경훼손 최소화 측면에서 <strong>깎기부 옹벽의 특정공법 적용이 유리</strong>함[cite: 18].
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- Section 3: 업체현황 표 (절토부 옹벽 32개사) -->
+            <div id="section-vendors" class="bg-white dark:bg-slate-800 p-6 rounded-2xl shadow-sm border border-slate-200 dark:border-slate-700">
+                <div class="flex items-center justify-between mb-4 pb-3 border-b border-slate-100 dark:border-slate-700 flex-wrap gap-2">
+                    <div class="flex items-center gap-2">
+                        <span class="w-3 h-3 rounded-full bg-brand-500 inline-block"></span>
+                        <h2 class="text-lg font-bold text-slate-900 dark:text-slate-100">3. 특정공법 업체현황 - 절토부 옹벽 (총 32개사)</h2>
+                    </div>
+                    <span class="text-xs bg-brand-100 dark:bg-brand-900/50 text-brand-700 dark:text-brand-300 px-3 py-1 rounded-full font-semibold">철도기술톡톡 (2023.03) 등록 기준</span>
+                </div>
+                <p class="text-xs text-slate-500 dark:text-slate-400 mb-4">절토부 옹벽 분야에 등록된 신기술 및 특허 공법과 업체 명단입니다[cite: 19].</p>
+
+                <div class="overflow-x-auto max-h-[600px] overflow-y-auto border border-slate-200 dark:border-slate-700 rounded-xl">
+                    <table class="w-full text-left border-collapse text-xs">
+                        <thead class="sticky top-0 bg-slate-100 dark:bg-slate-700 text-slate-700 dark:text-slate-200 uppercase">
+                            <tr>
+                                <th class="p-3 font-semibold w-12 text-center">No</th>
+                                <th class="p-3 font-semibold">공법명</th>
+                                <th class="p-3 font-semibold">신기술 / 특허</th>
+                                <th class="p-3 font-semibold">업체명</th>
+                                <th class="p-3 font-semibold w-16 text-center">비고</th>
+                            </tr>
+                        </thead>
+                        <tbody class="divide-y divide-slate-200 dark:divide-slate-700">
+                            <tr class="hover:bg-slate-50 dark:hover:bg-slate-700/30"><td class="p-2.5 text-center">1</td><td class="p-2.5 font-medium">절토부 DAM WALL 공법 (절토옹벽)</td><td class="p-2.5 font-mono text-slate-500">특허 제10-1007566호</td><td class="p-2.5 font-semibold text-brand-600 dark:text-brand-400">㈜보강테크</td><td class="p-2.5 text-center">톡톡[cite: 19]</td></tr>
+                            <tr class="hover:bg-slate-50 dark:hover:bg-slate-700/30"><td class="p-2.5 text-center">2</td><td class="p-2.5 font-medium">각도조절이 용이한 앵커보강 패널공법(NARA-WALL)</td><td class="p-2.5 font-mono text-slate-500">특허 제10-1288496호</td><td class="p-2.5 font-semibold text-brand-600 dark:text-brand-400">㈜지성이씨에스</td><td class="p-2.5 text-center">톡톡[cite: 19]</td></tr>
+                            <tr class="hover:bg-slate-50 dark:hover:bg-slate-700/30"><td class="p-2.5 text-center">3</td><td class="p-2.5 font-medium">보강 네일링 강관을 이용한 옹벽구조 개선 공법</td><td class="p-2.5 font-mono text-slate-500">특허 제10-0562519호</td><td class="p-2.5 font-semibold text-brand-600 dark:text-brand-400">지오텍엔지니어링</td><td class="p-2.5 text-center">톡톡[cite: 19]</td></tr>
+                            <tr class="hover:bg-slate-50 dark:hover:bg-slate-700/30"><td class="p-2.5 text-center">4</td><td class="p-2.5 font-medium">네일식생옹벽 공법(GSP WALL)</td><td class="p-2.5 font-mono text-slate-500">특허 제10-1244810호</td><td class="p-2.5 font-semibold text-brand-600 dark:text-brand-400">㈜대한지오이엔씨</td><td class="p-2.5 text-center">톡톡[cite: 19]</td></tr>
+                            <tr class="hover:bg-slate-50 dark:hover:bg-slate-700/30"><td class="p-2.5 text-center">5</td><td class="p-2.5 font-medium">굴절 커플러를 이용한 판넬식 옹벽 공법 (SRP 절토부 판넬식 옹벽)</td><td class="p-2.5 font-mono text-slate-500">특허 제10-1027800호</td><td class="p-2.5 font-semibold text-brand-600 dark:text-brand-400">㈜아이콘텍이앤씨</td><td class="p-2.5 text-center">톡톡[cite: 19]</td></tr>
+                            <tr class="hover:bg-slate-50 dark:hover:bg-slate-700/30"><td class="p-2.5 text-center">6</td><td class="p-2.5 font-medium">적층이 가능한 배면보강판넬옹벽 및 배면보강판넬 옹벽 시공방법(MS-WALL)</td><td class="p-2.5 font-mono text-slate-500">특허 제10-1822412호</td><td class="p-2.5 font-semibold text-brand-600 dark:text-brand-400">㈜알지오기술</td><td class="p-2.5 text-center">톡톡[cite: 19]</td></tr>
+                            <tr class="hover:bg-slate-50 dark:hover:bg-slate-700/30"><td class="p-2.5 text-center">7</td><td class="p-2.5 font-medium">절토부 DAP옹벽 (영구앵커형)</td><td class="p-2.5 font-mono text-slate-500">특허 제10-1682510호</td><td class="p-2.5 font-semibold text-brand-600 dark:text-brand-400">브사렐건설㈜</td><td class="p-2.5 text-center">톡톡[cite: 19]</td></tr>
+                            <tr class="hover:bg-slate-50 dark:hover:bg-slate-700/30"><td class="p-2.5 text-center">8</td><td class="p-2.5 font-medium">절토부 옹벽분야 조립식 쏘일네일링 공법(PAN 공법)</td><td class="p-2.5 font-mono text-slate-500">특허 제10-0651607호</td><td class="p-2.5 font-semibold text-brand-600 dark:text-brand-400">㈜브니엘컨설턴트</td><td class="p-2.5 text-center">톡톡[cite: 19]</td></tr>
+                            <tr class="hover:bg-slate-50 dark:hover:bg-slate-700/30"><td class="p-2.5 text-center">9</td><td class="p-2.5 font-medium">CEP(Color Eco Progress)옹벽</td><td class="p-2.5 font-mono text-slate-500">특허 제10-1212972호</td><td class="p-2.5 font-semibold text-brand-600 dark:text-brand-400">주세운이앤씨</td><td class="p-2.5 text-center">톡톡[cite: 19]</td></tr>
+                            <tr class="hover:bg-slate-50 dark:hover:bg-slate-700/30"><td class="p-2.5 text-center">10</td><td class="p-2.5 font-medium">혼합식(네일+앵커) PC패널(PSP) 공법</td><td class="p-2.5 font-mono text-slate-500">특허 제10-0967897호</td><td class="p-2.5 font-semibold text-brand-600 dark:text-brand-400">에스지오텍</td><td class="p-2.5 text-center">톡톡[cite: 19]</td></tr>
+                            <tr class="hover:bg-slate-50 dark:hover:bg-slate-700/30"><td class="p-2.5 text-center">11</td><td class="p-2.5 font-medium">세미 프리캐스트 콘크리트 패널을 이용한 옹벽구조(S.P.A 공법)</td><td class="p-2.5 font-mono text-slate-500">특허 제10-0873408호</td><td class="p-2.5 font-semibold text-brand-600 dark:text-brand-400">㈜지오환경</td><td class="p-2.5 text-center">톡톡[cite: 19]</td></tr>
+                            <tr class="hover:bg-slate-50 dark:hover:bg-slate-700/30"><td class="p-2.5 text-center">12</td><td class="p-2.5 font-medium">자립식 패널을 이용한 앵커보강 옹벽(SAP 옹벽)</td><td class="p-2.5 font-mono text-slate-500">특허 제10-1683611호</td><td class="p-2.5 font-semibold text-brand-600 dark:text-brand-400">주스마텍엔지니어링</td><td class="p-2.5 text-center">톡톡[cite: 19]</td></tr>
+                            <tr class="hover:bg-slate-50 dark:hover:bg-slate-700/30"><td class="p-2.5 text-center">13</td><td class="p-2.5 font-medium">Mexod 패널옹벽</td><td class="p-2.5 font-mono text-slate-500">특허 제10-0966148호</td><td class="p-2.5 font-semibold text-brand-600 dark:text-brand-400">㈜제이에이치</td><td class="p-2.5 text-center">톡톡[cite: 19]</td></tr>
+                            <tr class="hover:bg-slate-50 dark:hover:bg-slate-700/30"><td class="p-2.5 text-center">14</td><td class="p-2.5 font-medium">토공 옹벽분야 원지반 부착식 옹벽 공법(GAP 공법)</td><td class="p-2.5 font-mono text-slate-500">특허 제10-1590057호</td><td class="p-2.5 font-semibold text-brand-600 dark:text-brand-400">㈜세종이엔씨</td><td class="p-2.5 text-center">톡톡[cite: 19]</td></tr>
+                            <tr class="hover:bg-slate-50 dark:hover:bg-slate-700/30"><td class="p-2.5 text-center">15</td><td class="p-2.5 font-medium">절토부 GNS-B 옹벽 공법(앵커형)</td><td class="p-2.5 font-mono text-slate-500">특허 제10-1573801호</td><td class="p-2.5 font-semibold text-brand-600 dark:text-brand-400">그린이엔지주</td><td class="p-2.5 text-center">톡톡[cite: 19]</td></tr>
+                            <tr class="hover:bg-slate-50 dark:hover:bg-slate-700/30"><td class="p-2.5 text-center">16</td><td class="p-2.5 font-medium">공기단축 및 예산 절감이 가능한 PC 콘크리트 옹벽 공법(APC 옹벽)</td><td class="p-2.5 font-mono text-slate-500">특허 제10-1125725호</td><td class="p-2.5 font-semibold text-brand-600 dark:text-brand-400">㈜강탄산업</td><td class="p-2.5 text-center">톡톡[cite: 19]</td></tr>
+                            <tr class="hover:bg-slate-50 dark:hover:bg-slate-700/30"><td class="p-2.5 text-center">17</td><td class="p-2.5 font-medium">인조석이 일체화 된 PC판넬옹벽 및 시공방법</td><td class="p-2.5 font-mono text-slate-500">특허 제10-1652346호</td><td class="p-2.5 font-semibold text-brand-600 dark:text-brand-400">에스와이시주</td><td class="p-2.5 text-center">톡톡[cite: 19]</td></tr>
+                            <tr class="hover:bg-slate-50 dark:hover:bg-slate-700/30"><td class="p-2.5 text-center">18</td><td class="p-2.5 font-medium">GSP 절토부옹벽(영구앵커형)</td><td class="p-2.5 font-mono text-slate-500">특허 제10-1459690호</td><td class="p-2.5 font-semibold text-brand-600 dark:text-brand-400">주)비엠테크</td><td class="p-2.5 text-center">톡톡[cite: 19]</td></tr>
+                            <tr class="hover:bg-slate-50 dark:hover:bg-slate-700/30"><td class="p-2.5 text-center">19</td><td class="p-2.5 font-medium">절토부 및 성토부 사면안정을 위한 옹벽 공법</td><td class="p-2.5 font-mono text-slate-500">특허 제10-0770041호</td><td class="p-2.5 font-semibold text-brand-600 dark:text-brand-400">도일산업(주)</td><td class="p-2.5 text-center">톡톡[cite: 19]</td></tr>
+                            <tr class="hover:bg-slate-50 dark:hover:bg-slate-700/30"><td class="p-2.5 text-center">20</td><td class="p-2.5 font-medium">절토부 영구앵커+격자블럭 사면보강</td><td class="p-2.5 font-mono text-slate-500">건설신기술 제842호</td><td class="p-2.5 font-semibold text-brand-600 dark:text-brand-400">(주)쏘일텍코리아</td><td class="p-2.5 text-center">톡톡[cite: 19]</td></tr>
+                            <tr class="hover:bg-slate-50 dark:hover:bg-slate-700/30"><td class="p-2.5 text-center">21</td><td class="p-2.5 font-medium">압축 복합형 영구앵커를 이용한 SKP(참연) 절토부 옹벽 공법</td><td class="p-2.5 font-mono text-slate-500">특허 제10-1023660호</td><td class="p-2.5 font-semibold text-brand-600 dark:text-brand-400">(주)동아특수건설</td><td class="p-2.5 text-center">톡톡[cite: 19]</td></tr>
+                            <tr class="hover:bg-slate-50 dark:hover:bg-slate-700/30"><td class="p-2.5 text-center">22</td><td class="p-2.5 font-medium">철친환경 경관판넬 제조 및 시공방법(Eco-Panel)</td><td class="p-2.5 font-mono text-slate-500">특허 제10-1467386호</td><td class="p-2.5 font-semibold text-brand-600 dark:text-brand-400">㈜이주산업</td><td class="p-2.5 text-center">톡톡[cite: 19]</td></tr>
+                            <tr class="hover:bg-slate-50 dark:hover:bg-slate-700/30"><td class="p-2.5 text-center">23</td><td class="p-2.5 font-medium">조립정밀성과 수압 분산형 구조를 갖는 옹벽판넬과 어스앵커를 이용한 공법(TDA)</td><td class="p-2.5 font-mono text-slate-500">특허 제10-1447889호</td><td class="p-2.5 font-semibold text-brand-600 dark:text-brand-400">㈜한토이엔씨</td><td class="p-2.5 text-center">톡톡[cite: 19]</td></tr>
+                            <tr class="hover:bg-slate-50 dark:hover:bg-slate-700/30"><td class="p-2.5 text-center">24</td><td class="p-2.5 font-medium">대형블록식 보강토 옹벽 공법(REB 블록 옹벽 공법)</td><td class="p-2.5 font-mono text-slate-500">특허 제10-1494735호</td><td class="p-2.5 font-semibold text-brand-600 dark:text-brand-400">주동평건설엔지니어링</td><td class="p-2.5 text-center">톡톡[cite: 19]</td></tr>
+                            <tr class="hover:bg-slate-50 dark:hover:bg-slate-700/30"><td class="p-2.5 text-center">25</td><td class="p-2.5 font-medium">네일과 일체화된 현장타설 콘크리트 RG옹벽</td><td class="p-2.5 font-mono text-slate-500">특허 제10-2220053호</td><td class="p-2.5 font-semibold text-brand-600 dark:text-brand-400">㈜알지엘텍</td><td class="p-2.5 text-center">톡톡[cite: 19]</td></tr>
+                            <tr class="hover:bg-slate-50 dark:hover:bg-slate-700/30"><td class="p-2.5 text-center">26</td><td class="p-2.5 font-medium">PNP옹벽(경사시공이 가능한 패널식 절토부옹벽)</td><td class="p-2.5 font-mono text-slate-500">특허 제10-2016974호</td><td class="p-2.5 font-semibold text-brand-600 dark:text-brand-400">(주)코리아에스이</td><td class="p-2.5 text-center">톡톡[cite: 19]</td></tr>
+                            <tr class="hover:bg-slate-50 dark:hover:bg-slate-700/30"><td class="p-2.5 text-center">27</td><td class="p-2.5 font-medium">다단계 압축식 앵커 및 이 시공 방법(EAP 옹벽 공법)</td><td class="p-2.5 font-mono text-slate-500">특허 제10-1059945호</td><td class="p-2.5 font-semibold text-brand-600 dark:text-brand-400">유진아이엠씨</td><td class="p-2.5 text-center">톡톡[cite: 19]</td></tr>
+                            <tr class="hover:bg-slate-50 dark:hover:bg-slate-700/30"><td class="p-2.5 text-center">28</td><td class="p-2.5 font-medium">NSP 배수형 패널 옹벽</td><td class="p-2.5 font-mono text-slate-500">특허 제10-1871186호</td><td class="p-2.5 font-semibold text-brand-600 dark:text-brand-400">㈜아이원이앤씨</td><td class="p-2.5 text-center">톡톡[cite: 19]</td></tr>
+                            <tr class="hover:bg-slate-50 dark:hover:bg-slate-700/30"><td class="p-2.5 text-center">29</td><td class="p-2.5 font-medium">사면보호 및 보강을 위한 절토부옹벽의 개선 공법</td><td class="p-2.5 font-mono text-slate-500">특허 제10-2010575호</td><td class="p-2.5 font-semibold text-brand-600 dark:text-brand-400">타스산업개발㈜</td><td class="p-2.5 text-center">톡톡[cite: 19]</td></tr>
+                            <tr class="hover:bg-slate-50 dark:hover:bg-slate-700/30"><td class="p-2.5 text-center">30</td><td class="p-2.5 font-medium">CEP-S(CEP-Self Support) 옹벽</td><td class="p-2.5 font-mono text-slate-500">특허 제10-2150531호</td><td class="p-2.5 font-semibold text-brand-600 dark:text-brand-400">㈜셉코</td><td class="p-2.5 text-center">톡톡[cite: 19]</td></tr>
+                            <tr class="hover:bg-slate-50 dark:hover:bg-slate-700/30"><td class="p-2.5 text-center">31</td><td class="p-2.5 font-medium">경량패널 옹벽(WP옹벽)</td><td class="p-2.5 font-mono text-slate-500">특허 제10-2338340호</td><td class="p-2.5 font-semibold text-brand-600 dark:text-brand-400">㈜정성이엔씨</td><td class="p-2.5 text-center">톡톡[cite: 19]</td></tr>
+                            <tr class="hover:bg-slate-50 dark:hover:bg-slate-700/30"><td class="p-2.5 text-center">32</td><td class="p-2.5 font-medium">NSS, 절토부옹벽(네일형)</td><td class="p-2.5 font-mono text-slate-500">특허 제10-1957263호</td><td class="p-2.5 font-semibold text-brand-600 dark:text-brand-400">㈜비엠테크</td><td class="p-2.5 text-center">톡톡[cite: 19]</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+                <p class="text-[11px] text-slate-400 dark:text-slate-500 mt-2">※ 철도기술톡톡(2023.03) 등록업체 기준이며 특허만료 및 참여의향 조사 후 변경될 수 있음[cite: 19].</p>
+            </div>
+
+        </section>
+
+    </main>
+
+    <!-- Folder Path Modal with Easy Explorer Guide -->
+    <div id="pathModal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 flex items-center justify-center hidden opacity-0 transition-opacity duration-300">
+        <div class="bg-white dark:bg-slate-800 rounded-2xl max-w-xl w-full mx-4 shadow-2xl border border-slate-200 dark:border-slate-700 overflow-hidden transform scale-95 transition-transform duration-300" id="modal-container">
+            <div class="p-5 border-b border-slate-100 dark:border-slate-700 flex items-center justify-between bg-slate-50 dark:bg-slate-800/50">
+                <h3 class="font-bold text-slate-800 dark:text-slate-100 text-sm flex items-center gap-2">
+                    <i class="fa-solid fa-folder-open text-brand-500"></i>
+                    <span>공법비교표 참고자료 폴더 경로 복사 완료</span>
+                </h3>
+                <button onclick="closePathModal()" class="text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 p-1 rounded-lg">
+                    <i class="fa-solid fa-xmark text-lg"></i>
+                </button>
+            </div>
+            <div class="p-6 space-y-4">
+                <div class="bg-emerald-50 dark:bg-emerald-950/30 border border-emerald-200 dark:border-emerald-800 p-3.5 rounded-xl flex items-start gap-3">
+                    <i class="fa-solid fa-circle-check text-emerald-600 dark:text-emerald-400 text-base mt-0.5"></i>
+                    <div>
+                        <h4 class="text-xs font-bold text-emerald-900 dark:text-emerald-200">클립보드에 네트워크 경로가 복사되었습니다!</h4>
+                        <p class="text-xs text-emerald-700 dark:text-emerald-300 mt-0.5">브라우저 보안 정책상 탐색기를 직접 띄울 수 없어 아래 단축키를 이용하시면 1초 만에 열 수 있습니다.</p>
+                    </div>
+                </div>
+
+                <div>
+                    <label class="block text-xs font
