@@ -1,356 +1,2040 @@
 <!DOCTYPE html>
-<html lang="ko">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>비탈면 보강 프로젝트 마스터 허브 & 플로우 차트</title>
-    <!-- Tailwind CSS CDN -->
-    <script src="https://cdn.tailwindcss.com"></script>
-    <script>
-        tailwind.config = {
-            darkMode: 'class',
-            theme: {
-                extend: {
-                    colors: {
-                        brand: {
-                            50: '#f0fdf4',
-                            100: '#dcfce7',
-                            500: '#22c55e',
-                            600: '#16a34a',
-                            700: '#15803d',
-                            800: '#166534',
-                            900: '#14532d',
-                        }
-                    }
-                }
-            }
-        }
-    </script>
-    <!-- Font Awesome -->
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-    <!-- Google Fonts -->
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Noto+Sans+KR:wght@300;400;500;700&display=swap" rel="stylesheet">
-    <style>
-        body { font-family: 'Noto Sans KR', 'Inter', sans-serif; }
-    </style>
+<html lang="ko"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>토질부 AI Portal - 나만의 집중 포털</title>
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Pretendard & Noto Sans KR Webfonts -->
+  <link rel="stylesheet" as="style" crossorigin="" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
+  <style>
+    body {
+      font-family: 'Pretendard', -apple-system, BlinkMacSystemFont, 'Noto Sans KR', sans-serif;
+      background-color: #f4f6f8;
+      color: #1e293b;
+      scroll-behavior: smooth;
+    }
+    .daum-search-box {
+      border: 2px solid #2563eb;
+      box-shadow: 0 4px 14px rgba(37, 99, 235, 0.08);
+    }
+    .daum-search-box:focus-within {
+      border-color: #1d4ed8;
+      box-shadow: 0 6px 20px rgba(37, 99, 235, 0.16);
+    }
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+    .card-scroll::-webkit-scrollbar {
+      width: 5px;
+    }
+    .card-scroll::-webkit-scrollbar-track {
+      background: transparent;
+    }
+    .card-scroll::-webkit-scrollbar-thumb {
+      background-color: #cbd5e1;
+      border-radius: 9999px;
+    }
+    .card-scroll::-webkit-scrollbar-thumb:hover {
+      background-color: #94a3b8;
+    }
+    .edit-highlight {
+      outline: 2px dashed #f59e0b;
+      outline-offset: 2px;
+      border-radius: 0.5rem;
+    }
+  </style>
 </head>
-<body class="bg-slate-950 text-slate-100 min-h-screen flex flex-col selection:bg-blue-600 selection:text-white">
+<body class="min-h-screen flex flex-col">
 
-    <!-- Toast 알림 -->
-    <div id="toast" class="fixed bottom-5 right-5 z-50 transform translate-y-20 opacity-0 transition-all duration-300 bg-emerald-600 text-white px-6 py-3 rounded-2xl shadow-2xl flex items-center space-x-3 border border-emerald-400">
-        <i class="fa-solid fa-circle-check text-xl"></i>
-        <div>
-            <p class="font-bold text-sm">T방 디렉토리 경로 복사 완료!</p>
-            <p id="toast-path" class="text-xs text-emerald-100 font-mono"></p>
-        </div>
+  <!-- Toast Notification Banner -->
+  <div id="toast" class="fixed bottom-5 right-5 z-50 transform transition-all duration-300 bg-slate-900 text-white px-4 py-3 rounded-xl shadow-lg text-sm font-medium flex items-center gap-2">
+    <span id="toast-icon">📁</span>
+    <span id="toast-msg">저장 경로가 복사되었습니다! 저장 창 주소란에 Ctrl+V 하세요.</span>
+  </div>
+
+  <!-- Custom Modal -->
+  <div id="modal-overlay" class="fixed inset-0 bg-slate-900/50 backdrop-blur-xs z-50 items-center justify-center p-4 hidden">
+    <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-2xl border border-slate-200">
+      <div class="flex justify-between items-center mb-4">
+        <h3 id="modal-title" class="text-lg font-bold text-slate-900">표 항목 수정</h3>
+        <button onclick="closeModal()" class="text-slate-400 hover:text-slate-700 p-1 rounded-lg">✕</button>
+      </div>
+      <div id="modal-body" class="space-y-4"></div>
+      <div class="mt-6 flex justify-end gap-2">
+        <button onclick="closeModal()" class="px-4 py-2 rounded-xl text-sm font-medium text-slate-600 bg-slate-100 hover:bg-slate-200">취소</button>
+        <button id="modal-save-btn" class="px-4 py-2 rounded-xl text-sm font-semibold text-white bg-blue-600 hover:bg-blue-700">저장하기</button>
+      </div>
     </div>
+  </div>
 
-    <!-- 상단 헤더 -->
-    <header class="bg-slate-900/80 backdrop-blur-md border-b border-slate-800 sticky top-0 z-40 px-6 py-4">
-        <div class="max-w-[1700px] mx-auto flex items-center justify-between flex-wrap gap-4">
-            <div class="flex items-center space-x-3">
-                <div class="bg-blue-600 text-white p-3 rounded-2xl shadow-lg shadow-blue-500/30">
-                    <i class="fa-solid fa-road-bridge text-2xl"></i>
-                </div>
-                <div>
-                    <span class="text-xs font-semibold text-blue-400 tracking-wider uppercase">인천국제공항고속도로 공항입구 JCT R-B구간</span>
-                    <h1 class="text-xl font-bold text-white">비탈면 보강 프로젝트 마스터 플로우 차트</h1>
-                </div>
-            </div>
-            <div class="flex items-center space-x-3">
-                <span class="px-3.5 py-1.5 bg-blue-500/10 text-blue-400 border border-blue-500/20 text-xs font-semibold rounded-xl">총사업비 42.2억원</span>
-                <span class="px-3.5 py-1.5 bg-emerald-500/10 text-emerald-400 border border-emerald-500/20 text-xs font-semibold rounded-xl">최종 준공: 2026.08.21</span>
-            </div>
+  <!-- 1. TOP EDITABLE BAR & GITHUB EXPORT HEADER -->
+  <header class="bg-white border-b border-slate-200 sticky top-0 z-30">
+    <div class="max-w-6xl mx-auto px-4 py-2.5 flex flex-wrap items-center justify-between gap-2">
+      <div class="flex items-center gap-2 flex-1 min-w-[240px]">
+        <span class="inline-flex items-center px-2 py-0.5 rounded-md text-xs font-bold bg-blue-50 text-blue-700 border border-blue-200">MY FOCUS</span>
+        <div id="top-banner-text" contenteditable="false" onblur="saveTopBanner(this.innerText)" class="text-sm font-medium text-slate-700 truncate px-1.5 py-0.5 rounded transition-colors">쇼츠·포털 알고리즘 대신 나만의 성장 피드 | 오늘도 한 걸음 더</div>
+      </div>
+
+      <div class="flex items-center gap-2 shrink-0">
+        <span id="last-saved-badge" class="hidden sm:inline text-xs text-slate-400">저장됨 (18:02)</span>
+        <button onclick="copyExportFolderPath()" title="G:\내문서\내 문서\010 지반조사\013 AI분석 프로그램\001 홈페이지 만들기 경로 복사" class="px-2.5 py-1.5 rounded-xl text-xs font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200 border border-slate-200 transition flex items-center gap-1 cursor-pointer">
+          <span>📁</span>
+          <span class="hidden md:inline">저장경로 복사</span>
+        </button>
+        <button id="toggle-edit-btn" onclick="toggleEditMode()" class="px-3 py-1.5 rounded-xl text-xs font-semibold border hover:bg-slate-50 transition flex items-center gap-1.5 cursor-pointer bg-white text-slate-700 border-slate-300">
+          <span>✏️</span>
+          <span id="edit-btn-label">상단/피드 편집</span>
+        </button>
+        <button onclick="exportUpdatedHTML()" title="G:\내문서\내 문서\010 지반조사\013 AI분석 프로그램\001 홈페이지 만들기 폴더에 index.html 저장" class="px-3 py-1.5 rounded-xl text-xs font-semibold bg-blue-600 text-white hover:bg-blue-700 shadow-xs transition flex items-center gap-1.5 cursor-pointer">
+          <span>⬇️</span>
+          <span>index.html 내보내기</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- 2. HERO SEARCH & EDITABLE QUICK-LINK BAR -->
+  <section class="bg-white border-b border-slate-200 pt-7 pb-6">
+    <div class="max-w-6xl mx-auto px-4">
+      <div class="max-w-4xl mx-auto flex flex-col md:flex-row items-center gap-4">
+        <a href="#top" onclick="resetToDefaultTab()" class="flex items-baseline gap-1.5 select-none shrink-0 group">
+          <span class="text-3xl font-black tracking-tight bg-gradient-to-r from-blue-600 via-indigo-600 to-sky-500 bg-clip-text text-transparent">토질부</span>
+          <span class="text-xs font-extrabold px-1.5 py-0.5 rounded-md bg-slate-900 text-white group-hover:bg-blue-600 transition">MY AI</span>
+        </a>
+
+        <form onsubmit="handleSearch(event)" class="w-full flex-1">
+          <div class="daum-search-box rounded-full bg-white flex items-center px-3 py-1.5 transition-all">
+            <select id="search-engine" aria-label="검색 엔진 선택" class="text-xs sm:text-sm font-bold text-blue-700 bg-transparent pr-2 mr-2 border-r border-slate-200 focus:outline-none cursor-pointer">
+              <option value="google">Google</option>
+              <option value="naver">Naver</option>
+              <option value="kds">KDS/KCS 기준</option>
+              <option value="youtube">YouTube 검색</option>
+              <option value="github">GitHub</option>
+              <option value="scholar">학술/논문</option>
+            </select>
+            <input id="search-input" type="text" placeholder="목적 있는 검색어 입력 (엔터 시 새 탭으로 깔끔하게 검색)" class="w-full text-sm sm:text-base text-slate-800 placeholder-slate-400 bg-transparent focus:outline-none py-1">
+            <button type="submit" aria-label="검색" class="ml-2 p-2 rounded-full bg-blue-600 text-white hover:bg-blue-700 transition shrink-0 cursor-pointer">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35m1.85-5.15a7 7 0 11-14 0 7 7 0 0114 0z"></path>
+              </svg>
+            </button>
+          </div>
+        </form>
+      </div>
+
+      <!-- Editable Quick-Links Bar (11개 아이콘 한 줄 배치) -->
+      <div class="mt-6">
+        <div class="flex items-center justify-between mb-2">
+          <span class="text-xs font-semibold text-slate-400">자주 쓰는 핵심 도구 &amp; 바로가기</span>
+          <button id="add-link-btn" onclick="openQuickLinkModal()" class="text-xs font-bold text-amber-600 hover:text-amber-700 bg-amber-50 px-2.5 py-1 rounded-lg border border-amber-200 cursor-pointer hidden">
+            + 바로가기 추가
+          </button>
         </div>
-    </header>
+        <div id="quick-links-container" class="grid grid-cols-4 sm:grid-cols-6 lg:grid-cols-11 gap-1.5"></div>
+      </div>
+    </div>
+  </section>
 
-    <!-- 메인 레이아웃 (좌우 2분할) -->
-    <main class="flex-1 flex flex-col lg:flex-row p-6 gap-8 max-w-[1700px] w-full mx-auto items-start">
-        
-        <!-- 왼쪽 패널: 프로젝트 요약 및 폴더열기 버튼 -->
-        <aside class="w-full lg:w-3/12 flex flex-col space-y-6 lg:sticky lg:top-28">
-            
-            <!-- 프로젝트 개요 카드 -->
-            <div class="bg-slate-900 p-6 rounded-3xl shadow-xl border border-slate-800 space-y-4">
-                <h2 class="font-bold text-slate-100 border-b border-slate-800 pb-3 flex items-center gap-2 text-sm">
-                    <i class="fa-solid fa-circle-info text-blue-400"></i>
-                    과업 기본 정보
-                </h2>
-                <div class="space-y-3 text-xs text-slate-300">
-                    <div>
-                        <span class="text-slate-400 block mb-0.5">용역명</span>
-                        <strong class="text-white text-sm">공항입구 JCT R-B 비탈면 안정성평가 및 보수보강 실시설계 용역</strong>
-                    </div>
-                    <div>
-                        <span class="text-slate-400 block mb-0.5">발주처 / 수행사</span>
-                        <strong class="text-white">신공항하이웨이(주) / (주)이산 토질부</strong>
-                    </div>
-                    <div>
-                        <span class="text-slate-400 block mb-0.5">적용 구간</span>
-                        <strong class="text-white">STA. 0+540 ~ 1+120 (L=490m)</strong>
-                    </div>
-                </div>
+  <!-- 3. MAIN 2-COLUMN PORTAL LAYOUT -->
+  <main class="max-w-6xl w-full mx-auto px-4 py-6 flex-1">
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+
+      <!-- LEFT COLUMN -->
+      <div class="lg:col-span-8 space-y-4">
+        <div class="bg-white rounded-2xl border border-slate-200 shadow-xs overflow-hidden">
+          <div class="flex items-center justify-between border-b border-slate-200 px-3 pt-2 bg-slate-50/70">
+            <nav id="feed-tabs" class="flex items-center gap-1 overflow-x-auto no-scrollbar" aria-label="관심사 탭"></nav>
+            <button onclick="openAddFeedCardModal()" class="shrink-0 ml-2 mb-1.5 px-3 py-1.5 rounded-xl text-xs font-bold bg-blue-50 text-blue-700 hover:bg-blue-100 border border-blue-200 transition cursor-pointer">
+              + 카드 추가
+            </button>
+          </div>
+
+          <div id="tab-subtool-area" class="p-4 bg-gradient-to-r from-blue-50/60 to-indigo-50/40 border-b border-slate-100 hidden"></div>
+          <div id="feed-cards-container" class="p-5 block"></div>
+        </div>
+
+        <!-- Bottom Quick Scratchpad -->
+        <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-xs">
+          <div class="flex items-center justify-between mb-3">
+            <div class="flex items-center gap-2">
+              <span class="text-lg">📝</span>
+              <h2 class="text-base font-bold text-slate-900">빠른 아이디어 &amp; 실무·독서 스크래치패드</h2>
             </div>
+            <span class="text-xs text-slate-400">입력 즉시 브라우저 저장 (HTML 내보내기 시 포함)</span>
+          </div>
+          <textarea id="scratchpad-textarea" rows="3" oninput="saveScratchpad(this.value)" placeholder="검토 중인 설계 아이디어, 오늘 외운 영어/스페인어 문장, 읽은 책 구절을 자유롭게 적어두세요..." class="w-full rounded-xl border border-slate-200 bg-slate-50/70 p-3 text-sm text-slate-800 focus:bg-white focus:border-blue-500 focus:outline-none transition"></textarea>
+        </div>
+      </div>
 
-            <!-- 마스터 허브 활용 지침 -->
-            <div class="bg-gradient-to-br from-blue-900 to-indigo-900 text-white p-6 rounded-3xl shadow-xl border border-blue-700/50 space-y-3">
-                <h3 class="font-bold text-sm flex items-center gap-2">
-                    <i class="fa-solid fa-clipboard-check text-blue-300"></i>
-                    마스터 허브 활용 지침
-                </h3>
-                <p class="text-xs text-blue-200 leading-relaxed">
-                    본 표지는 각 단계별(01~05) 상세 대시보드로 즉시 이동할 수 있는 관제탑 역할을 합니다. 버튼을 클릭하여 개별 상세 내역을 검토하세요.
+      <!-- RIGHT COLUMN -->
+      <aside class="lg:col-span-4 space-y-5">
+
+        <!-- Widget 1: (주)이산 전자결재 현황 -->
+        <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-xs">
+          <div class="flex items-center justify-between gap-2 mb-3">
+            <div class="flex items-center gap-2 min-w-0">
+              <span class="w-2.5 h-2.5 rounded-full bg-blue-600 shrink-0"></span>
+              <h2 class="text-sm font-extrabold text-slate-900 whitespace-nowrap">🏗️ (주)이산 전자결재</h2>
+            </div>
+            <div class="flex items-center gap-1.5 shrink-0">
+              <button onclick="openIsanApprovalPopup()" title="작은 팝업창으로 결재함 열기" class="px-2.5 py-1 rounded-lg text-[11px] font-bold bg-slate-100 hover:bg-slate-200 text-slate-700 transition cursor-pointer whitespace-nowrap">
+                팝업 열기
+              </button>
+              <a href="https://ep.isaneng.co.kr/s_index_ISAN.aspx?linkurl=" target="_blank" rel="noopener noreferrer" class="px-2.5 py-1 rounded-lg text-[11px] font-bold bg-blue-600 hover:bg-blue-700 text-white transition whitespace-nowrap">
+                그룹웨어 접속 ↗
+              </a>
+            </div>
+          </div>
+
+          <p class="text-[11px] text-slate-500 mb-2.5 leading-relaxed">
+            사내 그룹웨어 보안 정책상 외부 페이지 직접 로드는 차단되므로, 버튼으로 결재창을 바로 열거나 아래에 결재 대기 안건을 메모해 관리하세요.
+          </p>
+
+          <form onsubmit="addApprovalItem(event)" class="flex gap-1.5 mb-2.5">
+            <input id="new-approval-input" type="text" placeholder="결재 대기 안건 메모 (예: 형산강 T/K 기안)" class="flex-1 text-xs rounded-xl border border-slate-200 px-3 py-1.5 focus:border-blue-500 focus:outline-none">
+            <button type="submit" class="px-3 py-1.5 rounded-xl bg-blue-600 text-white text-xs font-bold hover:bg-blue-700 transition shrink-0 cursor-pointer">
+              추가
+            </button>
+          </form>
+
+          <ul id="approval-list" class="space-y-1.5 max-h-40 overflow-y-auto card-scroll pr-1"></ul>
+        </div>
+
+        <!-- Widget 1-1: 주간회의 자료 자동 생성기 -->
+        <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-xs">
+          <div class="flex items-center justify-between gap-2 mb-2.5">
+            <div class="flex items-center gap-2 min-w-0">
+              <span class="w-2.5 h-2.5 rounded-full bg-teal-600 shrink-0"></span>
+              <h2 class="text-sm font-extrabold text-slate-900 whitespace-nowrap">📋 주간회의 자료 생성기</h2>
+            </div>
+            <div class="flex items-center gap-1.5 shrink-0">
+              <button onclick="copyWeeklyFolderPath()" title="E:\001 이산 토질부\... 폴더 경로 복사" class="px-2.5 py-1 rounded-lg text-[11px] font-bold bg-slate-100 hover:bg-slate-200 text-slate-700 transition cursor-pointer whitespace-nowrap">
+                경로복사
+              </button>
+              <button onclick="launchWeeklyReportGenerator()" title="내 PC의 주간회의_생성기.pyw 실행" class="px-2.5 py-1 rounded-lg text-[11px] font-bold bg-teal-600 hover:bg-teal-700 text-white transition cursor-pointer whitespace-nowrap shadow-xs">
+                생성기 실행 🚀
+              </button>
+            </div>
+          </div>
+
+          <div class="flex items-center justify-between text-[11px] text-slate-600 mb-2.5 bg-teal-50/70 px-2.5 py-1.5 rounded-lg border border-teal-100">
+            <span>차기 회의일(목): <strong id="next-thursday-label" class="text-teal-800">2026.12.17 (12월 4주차)</strong></span>
+            <button onclick="downloadWeeklyRegFile()" title="처음 1회 PC 연동용 레지스트리 파일 다운로드" class="text-[10px] font-bold text-teal-700 hover:underline cursor-pointer">
+              PC 연동파일(.reg) ⬇
+            </button>
+          </div>
+
+          <form onsubmit="addWeeklyMemo(event)" class="flex gap-1.5 mb-2">
+            <input id="new-weekly-memo-input" type="text" placeholder="주간회의 반영사항 메모 (예: 형산강 현장설명회)" class="flex-1 text-xs rounded-xl border border-slate-200 px-3 py-1.5 focus:border-teal-500 focus:outline-none">
+            <button type="submit" class="px-3 py-1.5 rounded-xl bg-teal-600 text-white text-xs font-bold hover:bg-teal-700 transition shrink-0 cursor-pointer">
+              추가
+            </button>
+          </form>
+
+          <ul id="weekly-memo-list" class="space-y-1.5 max-h-36 overflow-y-auto card-scroll pr-1"></ul>
+        </div>
+
+        <!-- Widget 1-2: 입찰 및 낙찰 -->
+        <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-xs">
+          <div class="flex items-center justify-between gap-2 mb-2.5">
+            <div class="flex items-center gap-2 min-w-0">
+              <span id="bid-header-dot" class="w-2.5 h-2.5 rounded-full bg-blue-600 shrink-0"></span>
+              <h2 class="text-sm font-extrabold text-slate-900 whitespace-nowrap">📢 입찰 및 낙찰</h2>
+            </div>
+            <div class="flex items-center gap-1.5 shrink-0">
+              <button onclick="openBidApiSettingModal()" title="Apps Script 웹 앱 URL 설정" class="px-2 py-1 rounded-lg text-[11px] font-bold bg-slate-100 hover:bg-slate-200 text-slate-600 transition cursor-pointer">
+                ⚙️
+              </button>
+              <button onclick="runDailyBidCheck(true)" title="나라장터 개찰일자 즉시 자동 조회" class="px-2.5 py-1 rounded-lg text-[11px] font-bold bg-slate-100 hover:bg-slate-200 text-slate-700 transition cursor-pointer whitespace-nowrap">
+                자동 조회
+              </button>
+              <a href="https://www.g2b.go.kr/" target="_blank" rel="noopener noreferrer" class="px-2.5 py-1 rounded-lg text-[11px] font-bold bg-blue-600 hover:bg-blue-700 text-white transition whitespace-nowrap">
+                나라장터 ↗
+              </a>
+            </div>
+          </div>
+
+          <div class="flex items-center justify-between text-[11px] text-slate-500 mb-2.5 bg-slate-50 px-2.5 py-1.5 rounded-lg border border-slate-100">
+            <span>나라장터 개찰일자 자동 조회 (과거 공고 포함)</span>
+            <span id="bid-last-check-label" class="font-semibold text-blue-600">2026-12-14 자동연동 중</span>
+          </div>
+
+          <form onsubmit="addBidKeyword(event)" class="flex gap-1.5 mb-2.5">
+            <input id="new-bid-input" type="text" placeholder="공고 키워드 입력 (예: 치산지구)" class="flex-1 text-xs rounded-xl border border-slate-200 px-3 py-1.5 focus:border-blue-500 focus:outline-none">
+            <button type="submit" class="px-3 py-1.5 rounded-xl bg-blue-600 text-white text-xs font-bold hover:bg-blue-700 transition shrink-0 cursor-pointer">
+              등록
+            </button>
+          </form>
+
+          <ul id="bid-list" class="space-y-2 max-h-56 overflow-y-auto card-scroll pr-1"></ul>
+        </div>
+
+        <!-- Widget 2: Today's Routine & To-Do Checklist -->
+        <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-xs">
+          <div class="flex items-center justify-between mb-3">
+            <h2 class="text-sm font-extrabold text-slate-900 flex items-center gap-1.5">
+              <span>✅</span> 오늘의 핵심 루틴 &amp; 할 일
+            </h2>
+            <span id="todo-progress" class="text-xs font-bold text-blue-600 bg-blue-50 px-2 py-0.5 rounded-md">0/2</span>
+          </div>
+
+          <form onsubmit="addTodo(event)" class="flex gap-1.5 mb-3">
+            <input id="new-todo-input" type="text" placeholder="할 일 추가 (예: 안양천 7km 러닝)" class="flex-1 text-xs sm:text-sm rounded-xl border border-slate-200 px-3 py-2 focus:border-blue-500 focus:outline-none">
+            <button type="submit" class="px-3 py-2 rounded-xl bg-slate-900 text-white text-xs font-bold hover:bg-blue-600 transition shrink-0 cursor-pointer">
+              추가
+            </button>
+          </form>
+
+          <ul id="todo-list" class="space-y-2 max-h-64 overflow-y-auto pr-1"></ul>
+        </div>
+
+        <!-- Widget 3: Daily Gratitude -->
+        <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-xs">
+          <div class="flex items-center justify-between mb-2">
+            <h2 class="text-sm font-extrabold text-slate-900 flex items-center gap-1.5">
+              <span>🌱</span> 오늘의 감사 &amp; 성취 기록
+            </h2>
+            <span id="today-date-label" class="text-xs text-slate-400">2026.12.14</span>
+          </div>
+          <p class="text-xs text-slate-500 mb-2.5">유튜브 쇼츠 대신 오늘 내가 해낸 작은 성취나 감사한 일을 적어보세요.</p>
+          <textarea id="gratitude-input" rows="2" oninput="saveGratitude(this.value)" placeholder="예: 아침에 포털 뉴스 대신 영작 3문장과 푸시업을 완료했다." class="w-full rounded-xl border border-slate-200 bg-amber-50/40 p-2.5 text-xs sm:text-sm text-slate-800 focus:bg-white focus:border-amber-400 focus:outline-none transition"></textarea>
+        </div>
+
+        <!-- Widget 4: GitHub Upgrade Guide Box -->
+        <div class="bg-slate-800 text-slate-200 rounded-2xl p-4 text-xs space-y-2">
+          <div class="font-bold text-white flex items-center justify-between">
+            <span>🚀 index.html 저장 &amp; GitHub 팁</span>
+            <button onclick="resetAllDataToDefault()" class="text-[11px] text-slate-400 hover:text-rose-300 underline cursor-pointer">코드 기본값으로 초기화</button>
+          </div>
+          <p class="text-slate-300 leading-relaxed">
+            <b>[index.html 내보내기]</b> 클릭 시 지정 폴더(<code class="text-amber-300">G:\내문서\...\001 홈페이지 만들기</code>)에 직접 덮어쓰기 저장할 수 있습니다.
+          </p>
+        </div>
+
+      </aside>
+    </div>
+  </main>
+
+  <!-- Footer -->
+  <footer class="bg-white border-t border-slate-200 py-4 mt-8">
+    <div class="max-w-6xl mx-auto px-4 flex flex-col sm:flex-row items-center justify-between text-xs text-slate-400 gap-2">
+      <span>My Personalized Geotech Dept. AI Portal (index.html)</span>
+      <span>No Shorts · Deep Work · Continuous Upgrade via GitHub</span>
+    </div>
+  </footer>
+
+  <!-- 4. APPLICATION STATE & LOGIC -->
+  <script>
+    // [INITIAL_STATE_START]
+    const DEFAULT_STATE = {
+      "bannerText": "쇼츠·포털 알고리즘 대신 나만의 성장 피드 | 오늘도 한 걸음 더",
+      "streak": 1,
+      "activeTab": "fitness",
+      "scratchpad": "• 제슨황 섹스는 했지만 사랑은 안니다. \"남자로서 이해한다..\"\n• 한준후 후보자의 학력 의혹 \"헛.. 실력이냐 인성이냐\"\n- AI and Quantum computing이 암호화를 무력화 할 수도 있다. \"그정도면 지구 모든 시스템은 어떻게 되는거지\"\n",
+      "gratitude": "무의식적으로 포털 메인에 들어가는 습관을 멈추고 나만의 대시보드를 구축했다.",
+      "approvals": [],
+      "weeklyMemos": [],
+      "bidApiUrl": "https://script.google.com/macros/s/AKfycbxaN8dR6kbLmTdt-zHft-3OQguM619kEuK4oEAHFNyZNRiuX0FMvO3sXEeLHElQw544/exec",
+      "bids": [
+            {
+                  "id": "bid_0",
+                  "keyword": "­ 인천계양 국도39호선(벌말로) 확장공사(인천구간) 소규모 지하안전평가용역",
+                  "status": "none",
+                  "openDate": "",
+                  "lastChecked": "2026-12-14",
+                  "summary": ""
+            }
+      ],
+      "quickLinks": [
+            {
+                  "id": "ql1",
+                  "title": "(주) 이산",
+                  "url": "https://ep.isaneng.co.kr/default_ISAN.aspx",
+                  "icon": "🏗️"
+            },
+            {
+                  "id": "ql4",
+                  "title": "건태 데일리(2)",
+                  "url": "https://pargeuntae.github.io/Soil/",
+                  "icon": "📚"
+            },
+            {
+                  "id": "ql7",
+                  "title": "Google 캘린더",
+                  "url": "https://calendar.google.com/",
+                  "icon": "📅"
+            },
+            {
+                  "id": "ql2",
+                  "title": "카카오 지도",
+                  "url": "https://map.kakao.com/",
+                  "icon": "🗺️"
+            },
+            {
+                  "id": "ql3",
+                  "title": "GitHub",
+                  "url": "https://github.com/",
+                  "icon": "🐙"
+            },
+            {
+                  "id": "ql5",
+                  "title": "안양 날씨",
+                  "url": "https://weather.naver.com/",
+                  "icon": "🌤️"
+            },
+            {
+                  "id": "ql6",
+                  "title": "마을버스 5-1",
+                  "url": "https://www.gbis.go.kr/gbis2014/schBus.action?cmd=mainSearchText&gubun=busInfo&searchText=5-1&routeId=241250001",
+                  "icon": "🦁"
+            },
+            {
+                  "id": "ql8",
+                  "title": "Gemini AI",
+                  "url": "https://gemini.google.com/",
+                  "icon": "✨"
+            },
+            {
+                  "id": "ql_1796814935950",
+                  "icon": "youtube",
+                  "title": "U-Tube",
+                  "url": "https://www.youtube.com/"
+            },
+            {
+                  "id": "ql_1797210461523",
+                  "icon": "kakaotalk",
+                  "title": "카톡",
+                  "url": "kakaotalk://"
+            },
+            {
+                  "id": "ql_1797210585286",
+                  "icon": "hwp",
+                  "title": "업무현황(HWP)",
+                  "url": "local-hwp://desktop"
+            }
+      ],
+      "tabs": [
+            {
+                  "id": "engineering",
+                  "label": "토질부 업무현황",
+                  "icon": "📐"
+            },
+            {
+                  "id": "language",
+                  "label": "모두의 AI",
+                  "icon": "🌍"
+            },
+            {
+                  "id": "fitness",
+                  "label": "토질부의 AI",
+                  "icon": "🤖"
+            },
+            {
+                  "id": "lifestyle",
+                  "label": "독서·반려식물·요리",
+                  "icon": "🌿"
+            },
+            {
+                  "id": "sports",
+                  "label": "스포츠·문화",
+                  "icon": "⚾"
+            }
+      ],
+      "cards": {
+            "engineering": [
+                  {
+                        "id": "c_eng5",
+                        "badge": "NEWS",
+                        "title": "1216(수) : AI BIM 보직자 기술세미나(전산부)",
+                        "content": "• 5분 발표(구조, 토질, 도로)",
+                        "link": "https://pargeuntae.github.io/Project-Division/세미나 판플렛.png"
+                  },
+                  {
+                        "id": "c_eng3",
+                        "badge": "업무분장",
+                        "title": "남양주 BTO 지안평",
+                        "content": "-지안평 담당팀 선정",
+                        "link": ""
+                  },
+                  {
+                        "id": "c_eng2",
+                        "badge": "NEWS",
+                        "title": "1211(금) : 남양주 BTO 설계도서검토",
+                        "content": "• 1팀에서 검토, 지안평 협의는 다른팀에서\n• 환경설계부 요청 설계도서 검토",
+                        "link": "https://pargeuntae.github.io/Project-Division/2026년 송년회.png"
+                  },
+                  {
+                        "id": "c_eng1",
+                        "badge": "NEWS",
+                        "title": "형산강 T/K",
+                        "content": "• 1월 현장설명회(황종훈 상무) \n• 교량재가설 1개소, 기초보강, 보축, 신축\n• 연약지반(유찰가능성 높아)",
+                        "link": "https://m.dnews.co.kr/m_home/view.jsp?idxno=202611171117300240430"
+                  },
+                  {
+                        "id": "c_eng4",
+                        "badge": "NEWS",
+                        "title": "구조조정 및 수주",
+                        "content": "• 수자원부 팀당 1명으로 구조조정 소문남\n• 수자원부 라오스 41억 수주(90%이산)",
+                        "link": "https://www.dnews.co.kr/uhtml/view.jsp?idxno=201608180941478410867"
+                  },
+                  {
+                        "id": "c_eng7",
+                        "badge": "NEWS",
+                        "title": "NEWS 7 (제목 입력)",
+                        "content": "• 우측 상단 [수정] 버튼을 눌러 주요 뉴스 및 발주 정보를 입력하세요.",
+                        "link": ""
+                  },
+                  {
+                        "id": "c_eng6",
+                        "badge": "NEWS",
+                        "title": "1208(화) : 동절기 감리",
+                        "content": "• 평균",
+                        "link": "https://drive.google.com/file/d/1BZ4UJDAZUWoX32PPjwL6ynCd3t8J4wFd/view?usp=sharing"
+                  },
+                  {
+                        "id": "c_eng8",
+                        "badge": "NEWS",
+                        "title": "NEWS 8 (제목 입력)",
+                        "content": "• 우측 상단 [수정] 버튼을 눌러 주요 뉴스 및 발주 정보를 입력하세요.",
+                        "link": ""
+                  }
+            ],
+            "language": [
+                  {
+                        "id": "c_ai3",
+                        "badge": "해외",
+                        "icon": "✨",
+                        "title": "제미나이 (Gemini)",
+                        "subtitle": "Google 대화형 AI",
+                        "content": "#AI어시스턴트 #글쓰기지원 #계획수립",
+                        "link": "https://gemini.google.com/"
+                  },
+                  {
+                        "id": "c_ai2",
+                        "badge": "해외",
+                        "icon": "🧠",
+                        "title": "클로드 (Claude)",
+                        "subtitle": "대화형 어시스턴트",
+                        "content": "#AI #챗봇 #문서분석 #코딩어시스턴트",
+                        "link": "https://claude.ai/"
+                  },
+                  {
+                        "id": "c_ai1",
+                        "badge": "해외",
+                        "icon": "🤖",
+                        "title": "ChatGPT",
+                        "subtitle": "대화형 AI",
+                        "content": "#텍스트생성 #질문응답 #요약 #실시간웹검색",
+                        "link": "https://chatgpt.com/"
+                  },
+                  {
+                        "id": "c_ai13",
+                        "badge": "해외",
+                        "icon": "🥒",
+                        "title": "피클 AI (Pickle)",
+                        "subtitle": "나만의 AI 에이전트",
+                        "content": "#AI에이전트 #일정예약 #업무대행",
+                        "link": "https://pickle.com/ko"
+                  },
+                  {
+                        "id": "c_ai4",
+                        "badge": "해외",
+                        "icon": "🔍",
+                        "title": "퍼플렉시티",
+                        "subtitle": "AI 기반 검색 엔진",
+                        "content": "#AI검색엔진 #실시간답변 #출처제공",
+                        "link": "https://www.perplexity.ai/"
+                  },
+                  {
+                        "id": "c_ai5",
+                        "badge": "국내",
+                        "icon": "🇰🇷",
+                        "title": "뤼튼 (Wrtn)",
+                        "subtitle": "생성형 AI 포털",
+                        "content": "#글쓰기 #카피라이팅 #생산성 #교육",
+                        "link": "https://wrtn.ai/"
+                  },
+                  {
+                        "id": "c_ai6",
+                        "badge": "해외",
+                        "icon": "🎨",
+                        "title": "미드저니",
+                        "subtitle": "이미지 생성 플랫폼",
+                        "content": "#이미지생성 #고화질디자인 #스타일지원",
+                        "link": "https://www.midjourney.com/"
+                  },
+                  {
+                        "id": "c_ai7",
+                        "badge": "국내",
+                        "icon": "🎬",
+                        "title": "AI STUDIOS",
+                        "subtitle": "가상인간 영상합성",
+                        "content": "#AI가상인간 #영상합성 #텍스트비디오",
+                        "link": "https://www.aistudios.com/"
+                  },
+                  {
+                        "id": "c_ai8",
+                        "badge": "해외",
+                        "icon": "🎵",
+                        "title": "Suno (수노)",
+                        "subtitle": "음악 생성 플랫폼",
+                        "content": "#AI음악생성 #노래제작 #인공지능작곡",
+                        "link": "https://suno.com/"
+                  },
+                  {
+                        "id": "c_ai9",
+                        "badge": "해외",
+                        "icon": "⚡",
+                        "title": "젠스파크",
+                        "subtitle": "맞춤형 AI 검색 엔진",
+                        "content": "#AI검색 #맞춤형정보 #자료조사",
+                        "link": "https://www.genspark.ai/"
+                  },
+                  {
+                        "id": "c_ai10",
+                        "badge": "해외",
+                        "icon": "🪟",
+                        "title": "MS 코파일럿",
+                        "subtitle": "오피스 생산성 도구",
+                        "content": "#AI어시스턴트 #문서작성 #데이터분석",
+                        "link": "https://copilot.microsoft.com/"
+                  },
+                  {
+                        "id": "c_ai11",
+                        "badge": "해외",
+                        "icon": "🌐",
+                        "title": "Dora AI",
+                        "subtitle": "AI 웹사이트 생성",
+                        "content": "#AI웹사이트 #노코드플랫폼 #3D디자인",
+                        "link": "https://www.dora.run/"
+                  },
+                  {
+                        "id": "c_ai12",
+                        "badge": "해외",
+                        "icon": "🎥",
+                        "title": "Higgsfield AI",
+                        "subtitle": "이미지·영상 플랫폼",
+                        "content": "#이미지영상변환 #시네마틱 #모션컨트롤",
+                        "link": "https://higgsfield.ai/"
+                  }
+            ],
+            "fitness": [
+                  {
+                        "id": "c_fit1",
+                        "badge": "토질부 자체개발",
+                        "org": "토질부 1팀",
+                        "date": "2026년 12월",
+                        "title": "시추주상도 자동 분석 및 지반정수 산정 AI",
+                        "views": "12",
+                        "link": ""
+                  },
+                  {
+                        "id": "c_fit2",
+                        "badge": "업무 자동화",
+                        "org": "차봉근 전기탁 이창훈",
+                        "date": "2026년 12월",
+                        "title": "주간공정회의 자료 자동 생성기 (Python + HWP)",
+                        "views": "26",
+                        "link": "https://pargeuntae.github.io/Project-Division/AI 활용 사례 카드_re.22.pdf"
+                  }
+            ],
+            "lifestyle": [
+                  {
+                        "id": "c_life1",
+                        "badge": "반려식물 케어",
+                        "title": "동양란 · 녹보수 · 보리녹차 나무 관리 일지",
+                        "content": "• 동양란: 통풍 중요, 겉흙이 완전히 마른 뒤 오전 중 관수\n• 녹보수 & 보리녹차 나무: 직사광선 피한 밝은 간접광 유지 및 잎 분무",
+                        "link": ""
+                  },
+                  {
+                        "id": "c_life2",
+                        "badge": "호계도서관 & 홈쿠킹",
+                        "title": "이번 주 대출 도서 & 건강한 집밥 레시피",
+                        "content": "• 호계도서관 희망도서 및 인문·과학 신간 대출 목록 확인\n• 주말 집밥: 저염식 단백질 위주 한 끼 레시피 정리",
+                        "link": "https://lib.anyang.go.kr/hogye/index.do"
+                  }
+            ],
+            "sports": [
+                  {
+                        "id": "c_spo1",
+                        "badge": "프로야구 & 해외축구",
+                        "title": "삼성 라이온즈 · 이정후(SF) · 코리안리거",
+                        "content": "• 삼성 라이온즈 경기 일정 및 주요 선발 로테이션 체크\n• 이정후, 손흥민, 이강인, 김민재 경기 하이라이트만 깔끔하게 확인",
+                        "link": "https://sports.news.naver.com/"
+                  },
+                  {
+                        "id": "c_spo2",
+                        "badge": "골프 투어 & 영화",
+                        "title": "PGA / KLPGA 주요 대회 & 추천 영화 목록",
+                        "content": "• 주말 PGA 및 KLPGA 파이널 라운드 리더보드 확인\n• 쇼츠 대신 주말에 몰입해서 볼 명작 영화 1편 선정하기",
+                        "link": ""
+                  }
+            ]
+      },
+      "todos": [
+            {
+                  "id": "t_1796946809410",
+                  "text": "인제 출장정산",
+                  "done": false
+            },
+            {
+                  "id": "t_1796710773876",
+                  "text": "동전 저축 목요일 : 9~11시",
+                  "done": false
+            }
+      ]
+};
+    // [INITIAL_STATE_END]
+
+    const STORAGE_KEY = "my_daum_ai_portal_v1";
+    const HASH_KEY = "my_daum_ai_portal_default_hash";
+    const EXPORT_TARGET_DIR = "G:\\내문서\\내 문서\\010 지반조사\\013 AI분석 프로그램\\001 홈페이지 만들기";
+    const DESKTOP_HWP_PATH = "C:\\Users\\3277\\Desktop\\01 업무현황-건태정리(토질부).hwp";
+    const WEEKLY_BASE_DIR = "E:\\001 이산 토질부\\01 토질부 부서관리\\02 주간공정회의(사장님)\\2026\\12 AI 주관업무 작성";
+
+    let appState = loadState();
+    let isEditMode = false;
+    let _bidSyncedOnce = false;
+
+    function loadState() {
+      const currentDefaultStr = JSON.stringify(DEFAULT_STATE);
+      try {
+        const lastDefaultStr = localStorage.getItem(HASH_KEY);
+        if (lastDefaultStr !== currentDefaultStr) {
+          localStorage.setItem(HASH_KEY, currentDefaultStr);
+          localStorage.setItem(STORAGE_KEY, currentDefaultStr);
+          return JSON.parse(currentDefaultStr);
+        }
+        const saved = localStorage.getItem(STORAGE_KEY);
+        if (saved) {
+          return { ...DEFAULT_STATE, ...JSON.parse(saved) };
+        }
+      } catch (e) {
+        console.error("Failed to load localStorage:", e);
+      }
+      return JSON.parse(currentDefaultStr);
+    }
+
+    function persistState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(appState));
+        const badge = document.getElementById("last-saved-badge");
+        if (badge) {
+          const now = new Date();
+          badge.textContent = `저장됨 (${String(now.getHours()).padStart(2, "0")}:${String(now.getMinutes()).padStart(2, "0")})`;
+        }
+      } catch (e) {
+        showToast("저장 공간 오류가 발생했습니다.", "⚠️");
+      }
+    }
+
+    function showToast(msg, icon = "✅") {
+      const toast = document.getElementById("toast");
+      document.getElementById("toast-msg").textContent = msg;
+      document.getElementById("toast-icon").textContent = icon;
+      toast.classList.remove("hidden");
+      clearTimeout(window._toastTimer);
+      window._toastTimer = setTimeout(() => {
+        toast.classList.add("hidden");
+      }, 3600);
+    }
+
+    function renderAll() {
+      const bannerEl = document.getElementById("top-banner-text");
+      bannerEl.innerText = appState.bannerText;
+      bannerEl.contentEditable = isEditMode ? "true" : "false";
+      bannerEl.classList.toggle("edit-highlight", isEditMode);
+
+      document.getElementById("scratchpad-textarea").value = appState.scratchpad || "";
+      document.getElementById("gratitude-input").value = appState.gratitude || "";
+
+      const today = new Date();
+      document.getElementById("today-date-label").textContent =
+        `${today.getFullYear()}.${String(today.getMonth() + 1).padStart(2, "0")}.${String(today.getDate()).padStart(2, "0")}`;
+
+      renderQuickLinks();
+      renderTabs();
+      renderSubtool();
+      renderFeedCards();
+      renderTodos();
+      renderApprovals();
+      renderWeeklyWidget();
+      renderBids();
+      syncBidsFromServer();
+    }
+
+    // 실제 YouTube / 카카오톡 / 한글(HWP) SVG 로고 렌더링
+    function renderQuickLinkIcon(link) {
+      const iconStr = (link.icon || "").trim().toLowerCase();
+      const titleStr = (link.title || "").trim().toLowerCase();
+      const urlStr = (link.url || "").trim().toLowerCase();
+
+      if (iconStr === "youtube" || titleStr.includes("tube") || urlStr.includes("youtube.com")) {
+        return `
+          <span class="h-8 flex items-center justify-center mb-1">
+            <svg class="w-8 h-6" viewBox="0 0 28 20" fill="none" xmlns="http://www.w3.org/2000/svg" aria-label="YouTube">
+              <rect width="28" height="20" rx="5.5" fill="#FF0000"/>
+              <path d="M18.5 10L11.2 14.2V5.8L18.5 10Z" fill="white"/>
+            </svg>
+          </span>
+        `;
+      }
+
+      if (iconStr === "kakaotalk" || titleStr.includes("카톡") || urlStr.startsWith("kakaotalk:")) {
+        return `
+          <span class="h-8 flex items-center justify-center mb-1">
+            <svg class="w-7 h-7" viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg" aria-label="KakaoTalk">
+              <rect width="32" height="32" rx="8" fill="#FEE500"/>
+              <path d="M16 7.5C10.48 7.5 6 10.98 6 15.28C6 18.02 7.82 20.43 10.56 21.81L9.52 25.56C9.43 25.88 9.79 26.13 10.07 25.95L14.47 23.02C14.97 23.08 15.48 23.11 16 23.11C21.52 23.11 26 19.63 26 15.33C26 11.03 21.52 7.5 16 7.5Z" fill="#3C1E1E"/>
+            </svg>
+          </span>
+        `;
+      }
+
+      if (iconStr === "hwp" || titleStr.includes("hwp") || urlStr.startsWith("local-hwp:")) {
+        return `
+          <span class="h-8 flex items-center justify-center mb-1">
+            <span class="w-7 h-7 rounded-lg bg-sky-500 text-white font-black text-xs flex items-center justify-center shadow-xs">한</span>
+          </span>
+        `;
+      }
+
+      return `<span class="text-2xl h-8 flex items-center justify-center mb-1">${escapeHtml(link.icon || "🔗")}</span>`;
+    }
+
+    function handleQuickLinkClick(e, idx) {
+      if (isEditMode) {
+        e.preventDefault();
+        openQuickLinkModal(idx);
+        return;
+      }
+
+      const link = appState.quickLinks[idx];
+      if (!link) return;
+      const urlStr = (link.url || "").trim();
+      const titleStr = (link.title || "").trim();
+
+      if (urlStr.startsWith("kakaotalk:") || titleStr.includes("카톡")) {
+        e.preventDefault();
+        window.location.href = "kakaotalk://";
+        showToast("바탕화면 카카오톡 앱 실행을 요청했습니다.", "💬");
+        return;
+      }
+
+      if (urlStr.startsWith("local-hwp:") || titleStr.includes("업무현황")) {
+        e.preventDefault();
+        openDesktopHwpModal();
+        return;
+      }
+    }
+
+    function openDesktopHwpModal() {
+      if (navigator.clipboard) {
+        navigator.clipboard.writeText(DESKTOP_HWP_PATH).catch(() => {});
+      }
+
+      document.getElementById("modal-title").textContent = "📄 바탕화면 업무현황.HWP 열기";
+      document.getElementById("modal-body").innerHTML = `
+        <div class="bg-emerald-50 border border-emerald-200 p-3 rounded-xl text-xs text-emerald-900">
+          <b>✅ 파일 경로가 클립보드에 자동 복사되었습니다!</b><br>
+          <code class="font-mono text-emerald-800">${DESKTOP_HWP_PATH}</code>
+        </div>
+
+        <div class="bg-slate-50 border border-slate-200 p-3.5 rounded-xl text-xs text-slate-700 space-y-1.5">
+          <p class="font-bold text-slate-900">방법 1. 키보드로 1초 만에 바로 열기 (권장)</p>
+          <ol class="list-decimal list-inside space-y-1 text-slate-600">
+            <li>키보드의 <kbd class="px-1.5 py-0.5 bg-white border rounded font-mono font-bold">Win + R</kbd> 키를 누릅니다.</li>
+            <li><kbd class="px-1.5 py-0.5 bg-white border rounded font-mono font-bold">Ctrl + V</kbd> 후 <kbd class="px-1.5 py-0.5 bg-white border rounded font-mono font-bold">Enter</kbd>를 치면 한글이 즉시 열립니다.</li>
+          </ol>
+        </div>
+
+        <div class="bg-blue-50 border border-blue-200 p-3.5 rounded-xl text-xs text-blue-900 space-y-2">
+          <p class="font-bold">방법 2. 버튼 클릭 즉시 한글 바로 실행하기</p>
+          <p class="text-blue-800">아래 <b>[원클릭 실행 시도]</b>가 안 열릴 경우, <b>[PC 연동파일(.reg) ⬇]</b>을 받아 1회만 등록해 두면 다음부터 바로 열립니다.</p>
+          <div class="flex gap-2 pt-1">
+            <button onclick="window.location.href='isanhwp://open'" class="px-3 py-1.5 rounded-lg bg-blue-600 hover:bg-blue-700 text-white font-bold cursor-pointer">
+              원클릭 실행 시도 🚀
+            </button>
+            <button onclick="downloadHwpRegFile()" class="px-3 py-1.5 rounded-lg bg-white border border-blue-300 text-blue-700 hover:bg-blue-100 font-bold cursor-pointer">
+              PC 연동파일(.reg) ⬇
+            </button>
+          </div>
+        </div>
+      `;
+
+      document.getElementById("modal-save-btn").textContent = "경로 다시 복사";
+      document.getElementById("modal-save-btn").onclick = () => {
+        if (navigator.clipboard) {
+          navigator.clipboard.writeText(DESKTOP_HWP_PATH).catch(() => {});
+        }
+        showToast("업무현황.HWP 경로가 다시 복사되었습니다!", "📋");
+      };
+
+      openModal();
+    }
+
+    function downloadHwpRegFile() {
+      const regContent = [
+        "Windows Registry Editor Version 5.00",
+        "",
+        "[HKEY_CURRENT_USER\\Software\\Classes\\isanhwp]",
+        "@=\"URL:ISAN HWP Desktop Protocol\"",
+        "\"URL Protocol\"=\"\"",
+        "",
+        "[HKEY_CURRENT_USER\\Software\\Classes\\isanhwp\\shell]",
+        "",
+        "[HKEY_CURRENT_USER\\Software\\Classes\\isanhwp\\shell\\open]",
+        "",
+        "[HKEY_CURRENT_USER\\Software\\Classes\\isanhwp\\shell\\open\\command]",
+        "@=\"explorer.exe \\\"C:\\\\Users\\\\3277\\\\Desktop\\\\01 업무현황-건태정리(토질부).hwp\\\"\""
+      ].join("\r\n");
+
+      const blob = new Blob([regContent], { type: "application/octet-stream" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = "업무현황HWP_PC연동등록.reg";
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+      showToast("다운로드된 .reg 파일을 더블클릭해 [예]를 누르면 이후 원클릭 실행됩니다.", "🔧");
+    }
+
+    function renderQuickLinks() {
+      const container = document.getElementById("quick-links-container");
+      const addBtn = document.getElementById("add-link-btn");
+      addBtn.classList.toggle("hidden", !isEditMode);
+
+      container.innerHTML = appState.quickLinks.map((link, idx) => `
+        <div class="relative group min-w-0">
+          <a href="${escapeHtml(link.url)}" target="_blank" rel="noopener noreferrer"
+             onclick="handleQuickLinkClick(event, ${idx})"
+             class="flex flex-col items-center justify-center p-2 rounded-2xl border ${isEditMode ? "border-amber-400 bg-amber-50/40" : "border-slate-100 bg-slate-50/70 hover:bg-blue-50/70 hover:border-blue-200"} transition text-center">
+            ${renderQuickLinkIcon(link)}
+            <span class="text-[11px] font-semibold text-slate-700 truncate w-full">${escapeHtml(link.title)}</span>
+          </a>
+          ${isEditMode ? `
+            <button onclick="deleteQuickLink(${idx})" title="삭제"
+                    class="absolute -top-1.5 -right-1.5 w-5 h-5 rounded-full bg-rose-500 text-white text-[11px] font-bold flex items-center justify-center shadow cursor-pointer">
+              ✕
+            </button>
+          ` : ""}
+        </div>
+      `).join("");
+    }
+
+    function renderTabs() {
+      const nav = document.getElementById("feed-tabs");
+      nav.innerHTML = appState.tabs.map(tab => {
+        const active = tab.id === appState.activeTab;
+        return `
+          <button onclick="switchTab('${tab.id}')"
+                  class="px-3.5 py-2.5 text-xs sm:text-sm font-bold whitespace-nowrap border-b-2 transition cursor-pointer flex items-center gap-1.5 ${
+                    active
+                      ? "border-blue-600 text-blue-700 bg-white rounded-t-xl"
+                      : "border-transparent text-slate-500 hover:text-slate-800"
+                  }">
+            <span>${tab.icon}</span>
+            <span>${escapeHtml(tab.label)}</span>
+          </button>
+        `;
+      }).join("");
+    }
+
+    function renderSubtool() {
+      const box = document.getElementById("tab-subtool-area");
+      const tab = appState.activeTab;
+
+      if (tab === "engineering" || tab === "language") {
+        box.classList.add("hidden");
+        box.innerHTML = "";
+        return;
+      }
+
+      box.classList.remove("hidden");
+
+      if (tab === "fitness") {
+        box.classList.add("hidden");
+        box.innerHTML = "🤖 토질부 실무 전용 AI 도구 & 프롬프트 모음";
+        return;
+      } else if (tab === "lifestyle") {
+        box.innerHTML = `
+          <div class="flex flex-wrap items-center justify-between gap-2 text-xs">
+            <span class="font-extrabold text-teal-800">🪴 반려식물 물주기 & 도서관 루틴</span>
+            <span class="text-slate-600">동양란 · 녹보수 · 보리녹차 나무 상태를 카드로 기록해 두세요.</span>
+          </div>
+        `;
+      } else {
+        box.innerHTML = `
+          <div class="flex flex-wrap items-center justify-between gap-2 text-xs">
+            <span class="font-extrabold text-slate-800">🏆 스포츠 & 문화 포커스</span>
+            <span class="text-slate-600">가십 기사 클릭 대신 응원하는 팀과 선수 경기 일정만 깔끔하게 확인합니다.</span>
+          </div>
+        `;
+      }
+    }
+
+    function renderFeedCards() {
+      const container = document.getElementById("feed-cards-container");
+      const list = appState.cards[appState.activeTab] || [];
+      const isAiTab = appState.activeTab === "language";
+      const isTableTab = appState.activeTab === "fitness";
+
+      if (isTableTab) {
+        container.className = "p-5 block";
+      } else if (isAiTab) {
+        container.className = "p-4 grid grid-cols-2 sm:grid-cols-3 md:grid-cols-6 gap-2.5";
+      } else {
+        container.className = "p-4 grid grid-cols-1 md:grid-cols-2 gap-4";
+      }
+
+      if (list.length === 0) {
+        container.innerHTML = `
+          <div class="col-span-full text-center py-10 text-slate-400 text-sm">
+            등록된 항목이 없습니다. 우측 상단 <b>[+ 카드 추가]</b> 버튼으로 추가해보세요.
+          </div>
+        `;
+        return;
+      }
+
+      // 토질부의 AI 탭: 심플 표(게시판) 형태 + 제목 클릭 시 링크 이동
+      if (isTableTab) {
+        const total = list.length;
+        container.innerHTML = `
+          <div class="text-xs sm:text-sm text-slate-600 mb-3">
+            전체 <strong class="font-extrabold text-slate-900">${total}건</strong>, 현재 페이지 <strong class="font-extrabold text-slate-900">1</strong> / 1
+          </div>
+          <div class="overflow-x-auto border-t-2 border-pink-600">
+            <table class="w-full text-xs sm:text-sm text-center border-collapse">
+              <thead>
+                <tr class="border-b border-slate-300 text-slate-800 font-bold">
+                  <th class="py-3 px-2 w-14">번호</th>
+                  <th class="py-3 px-2 w-28">구분</th>
+                  <th class="py-3 px-2 w-28">주관</th>
+                  <th class="py-3 px-2 w-28">도입시기</th>
+                  <th class="py-3 px-4 text-center">제목</th>
+                  <th class="py-3 px-2 w-16">조회수</th>
+                  <th class="py-3 px-2 w-20">관리</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-slate-200 text-slate-700">
+                ${list.map((row, idx) => {
+                  const rowNum = total - idx;
+                  const titleCell = row.link
+                    ? `<a href="${escapeHtml(row.link)}" target="_blank" rel="noopener noreferrer" onclick="incrementTableViews(${idx})" class="text-slate-900 hover:text-blue-600 hover:underline font-medium">${escapeHtml(row.title)}</a>`
+                    : `<span onclick="openEditFeedCardModal(${idx})" title="클릭하여 링크 등록" class="cursor-pointer text-slate-800 hover:text-blue-600">${escapeHtml(row.title)}</span>`;
+
+                  return `
+                    <tr class="hover:bg-slate-50/80 transition">
+                      <td class="py-3.5 px-2 text-slate-600">${rowNum}</td>
+                      <td class="py-3.5 px-2 text-slate-700">${escapeHtml(row.badge || "-")}</td>
+                      <td class="py-3.5 px-2 text-slate-700">${escapeHtml(row.org || "-")}</td>
+                      <td class="py-3.5 px-2 text-slate-600">${escapeHtml(row.date || "-")}</td>
+                      <td class="py-3.5 px-4 text-left">${titleCell}</td>
+                      <td class="py-3.5 px-2 text-slate-600">${escapeHtml(String(row.views || "0"))}</td>
+                      <td class="py-3.5 px-2">
+                        <button onclick="openEditFeedCardModal(${idx})" class="text-[11px] text-slate-400 hover:text-blue-600 px-1 cursor-pointer">수정</button>
+                        <button onclick="deleteFeedCard(${idx})" class="text-[11px] text-slate-400 hover:text-rose-600 px-1 cursor-pointer">삭제</button>
+                      </td>
+                    </tr>
+                  `;
+                }).join("")}
+              </tbody>
+            </table>
+          </div>
+        `;
+        return;
+      }
+
+      if (isAiTab) {
+        container.innerHTML = list.map((card, idx) => {
+          const isDomestic = (card.badge || "").includes("국내");
+          const badgeStyle = isDomestic
+            ? "bg-blue-50 text-blue-700 border-blue-200"
+            : "bg-indigo-50 text-indigo-700 border-indigo-200";
+          const hrefAttr = card.link ? `href="${escapeHtml(card.link)}" target="_blank" rel="noopener noreferrer"` : `href="#none" onclick="event.preventDefault(); openEditFeedCardModal(${idx});"`;
+
+          return `
+            <div class="relative group">
+              <a ${hrefAttr}
+                 class="h-[146px] rounded-xl border border-slate-200 bg-white hover:bg-slate-50/90 hover:border-blue-400 hover:shadow-md transition p-2.5 flex flex-col justify-between text-center">
+                <div class="flex items-center gap-2 text-left">
+                  <div class="w-9 h-9 rounded-lg bg-slate-100 border border-slate-200 flex items-center justify-center text-lg shrink-0 group-hover:scale-105 transition">
+                    ${escapeHtml(card.icon || "🤖")}
+                  </div>
+                  <div class="min-w-0 flex-1">
+                    <span class="inline-block text-[10px] font-bold px-1.5 py-0.2 rounded border ${badgeStyle} leading-tight mb-0.5">
+                      ${escapeHtml(card.badge || "해외")}
+                    </span>
+                    <div class="text-xs font-extrabold text-slate-900 truncate leading-tight">
+                      ${escapeHtml(card.title)}
+                    </div>
+                  </div>
+                </div>
+
+                <div class="text-[11px] font-bold text-blue-600 truncate px-0.5 mt-1">
+                  ${escapeHtml(card.subtitle || "AI 어시스턴트")}
+                </div>
+
+                <p class="text-[10px] text-slate-500 leading-snug line-clamp-2 break-keep">
+                  ${escapeHtml(card.content)}
                 </p>
+              </a>
+
+              <div class="absolute -top-1.5 -right-1.5 hidden group-hover:flex items-center gap-0.5 bg-white border border-slate-200 rounded-lg shadow-sm px-1 py-0.5 z-10">
+                <button onclick="openEditFeedCardModal(${idx})" title="수정"
+                        class="text-[10px] text-slate-500 hover:text-blue-600 px-1 cursor-pointer">✎</button>
+                <button onclick="deleteFeedCard(${idx})" title="삭제"
+                        class="text-[10px] text-slate-500 hover:text-rose-600 px-1 cursor-pointer">✕</button>
+              </div>
             </div>
+          `;
+        }).join("");
+        return;
+      }
 
-            <!-- 왼쪽 하단: 폴더열기 (경로복사) 버튼 -->
-            <div class="bg-slate-900 p-6 rounded-3xl shadow-xl border border-slate-800 space-y-3">
-                <h3 class="font-bold text-slate-100 text-sm flex items-center gap-2">
-                    <i class="fa-solid fa-folder-tree text-blue-400"></i>
-                    T방 과업 루트 디렉토리
-                </h3>
-                <p class="text-xs text-slate-400">전체 프로젝트 공유 폴더 경로를 복사합니다.</p>
-                <button onclick="openPathModal()" class="w-full bg-slate-800 hover:bg-slate-700 text-white font-semibold text-xs py-3 px-4 rounded-2xl transition flex items-center justify-center gap-2 shadow-md cursor-pointer border border-slate-700">
-                    <i class="fa-solid fa-copy text-blue-400"></i>
-                    폴더열기 (경로 복사)
-                </button>
+      container.innerHTML = list.map((card, idx) => `
+        <article class="h-[160px] rounded-2xl border border-slate-200 bg-white p-4 hover:shadow-md transition flex flex-col justify-between overflow-hidden">
+          <div class="flex flex-col flex-1 min-h-0">
+            <div class="flex items-center justify-between gap-2 mb-1.5 shrink-0">
+              <span class="text-[11px] font-bold px-2 py-0.5 rounded-md bg-blue-50 text-blue-700">${escapeHtml(card.badge || "NEWS")}</span>
+              <div class="flex items-center gap-0.5">
+                <button onclick="openEditFeedCardModal(${idx})" title="카드 수정"
+                        class="text-xs text-slate-400 hover:text-blue-600 px-1.5 py-0.5 rounded cursor-pointer">수정</button>
+                <button onclick="deleteFeedCard(${idx})" title="카드 삭제"
+                        class="text-xs text-slate-400 hover:text-rose-600 px-1.5 py-0.5 rounded cursor-pointer">삭제</button>
+                <span class="text-slate-200 text-[10px] mx-0.5">|</span>
+                <button onclick="moveFeedCard(${idx}, -1)" ${idx === 0 ? "disabled" : ""} title="앞으로 이동 (왼쪽 / 위)"
+                        class="text-xs px-1.5 py-0.5 rounded transition ${idx === 0 ? "text-slate-200 cursor-not-allowed" : "text-slate-400 hover:text-indigo-600 hover:bg-indigo-50 cursor-pointer"}">위로</button>
+                <button onclick="moveFeedCard(${idx}, 1)" ${idx === list.length - 1 ? "disabled" : ""} title="뒤로 이동 (오른쪽 / 아래)"
+                        class="text-xs px-1.5 py-0.5 rounded transition ${idx === list.length - 1 ? "text-slate-200 cursor-not-allowed" : "text-slate-400 hover:text-indigo-600 hover:bg-indigo-50 cursor-pointer"}">아래로</button>
+              </div>
             </div>
-
-        </aside>
-
-        <!-- 오른쪽 패널: 프로젝트 플로우 차트 (01 ~ 05 단계별 인터랙티브 카드) -->
-        <section class="w-full lg:w-9/12 flex flex-col space-y-6">
-
-            <div class="bg-slate-900/90 border border-slate-800 rounded-3xl p-6 sm:p-10 shadow-2xl space-y-8">
-                <div>
-                    <span class="text-blue-400 font-semibold text-xs tracking-wider uppercase bg-blue-950/80 px-3 py-1 rounded-lg border border-blue-500/30">PROJECT WORKFLOW</span>
-                    <h2 class="text-2xl sm:text-3xl font-bold text-white mt-2">착수계부터 준공계까지의 전 과정 플로우 차트</h2>
-                    <p class="text-slate-400 text-xs sm:text-sm mt-1">각 단계별 카드의 <span class="text-blue-400 font-bold">[상세 이동]</span> 버튼을 클릭하면 해당 공정 웹페이지로 연결됩니다.</p>
-                </div>
-
-                <!-- 플로우 차트 그리드 컨테이너 -->
-                <div class="grid grid-cols-1 md:grid-cols-5 gap-4 relative">
-                    
-                    <!-- 01. 착수계 -->
-                    <div class="bg-slate-800/90 border border-slate-700 hover:border-blue-500 rounded-2xl p-5 flex flex-col justify-between transition-all shadow-lg group">
-                        <div class="space-y-3">
-                            <div class="flex items-center justify-between">
-                                <span class="w-8 h-8 rounded-xl bg-blue-600/20 text-blue-400 flex items-center justify-center font-bold text-xs border border-blue-500/30">01</span>
-                                <span class="text-[10px] text-emerald-400 bg-emerald-950 px-2 py-0.5 rounded font-mono">완료</span>
-                            </div>
-                            <h3 class="font-bold text-white text-sm">용역 착수계</h3>
-                            <p class="text-[11px] text-slate-400 leading-relaxed">계약 체결 및 사업책임기술인 선임, 제출 기한 검토</p>
-                        </div>
-                        <div class="mt-6 pt-3 border-t border-slate-700">
-                            <a href="./01%20%EC%B0%A9%EC%88%98%EA%B3%84.html" class="w-full bg-blue-600 hover:bg-blue-500 text-white text-xs font-semibold py-2 px-3 rounded-xl transition flex items-center justify-center gap-1.5 shadow-md cursor-pointer">
-                                <span>상세 이동</span>
-                                <i class="fa-solid fa-arrow-right text-[10px]"></i>
-                            </a>
-                        </div>
-                    </div>
-
-                    <!-- 02. 지반조사비 -->
-                    <div class="bg-slate-800/90 border border-slate-700 hover:border-emerald-500 rounded-2xl p-5 flex flex-col justify-between transition-all shadow-lg group">
-                        <div class="space-y-3">
-                            <div class="flex items-center justify-between">
-                                <span class="w-8 h-8 rounded-xl bg-emerald-600/20 text-emerald-400 flex items-center justify-center font-bold text-xs border border-emerald-500/30">02</span>
-                                <span class="text-[10px] text-emerald-400 bg-emerald-950 px-2 py-0.5 rounded font-mono">완료</span>
-                            </div>
-                            <h3 class="font-bold text-white text-sm">지반조사비 산출</h3>
-                            <p class="text-[11px] text-slate-400 leading-relaxed">엑셀 기반 조사비 요약, 복수 견적 비교 및 공당 조사비 분석</p>
-                        </div>
-                        <div class="mt-6 pt-3 border-t border-slate-700">
-                            <a href="./02%20%EC%A7%80%EB%B0%98%EC%A1%B0%EC%82%AC.html" class="w-full bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-semibold py-2 px-3 rounded-xl transition flex items-center justify-center gap-1.5 shadow-md cursor-pointer">
-                                <span>상세 이동</span>
-                                <i class="fa-solid fa-arrow-right text-[10px]"></i>
-                            </a>
-                        </div>
-                    </div>
-
-                    <!-- 03. 비탈면 보강공법 -->
-                    <div class="bg-slate-800/90 border border-slate-700 hover:border-amber-500 rounded-2xl p-5 flex flex-col justify-between transition-all shadow-lg group">
-                        <div class="space-y-3">
-                            <div class="flex items-center justify-between">
-                                <span class="w-8 h-8 rounded-xl bg-amber-600/20 text-amber-400 flex items-center justify-center font-bold text-xs border border-amber-500/30">03</span>
-                                <span class="text-[10px] text-emerald-400 bg-emerald-950 px-2 py-0.5 rounded font-mono">완료</span>
-                            </div>
-                            <h3 class="font-bold text-white text-sm">보강공법(옹벽)</h3>
-                            <p class="text-[11px] text-slate-400 leading-relaxed">패널식 옹벽 특정공법 비교 및 등록 업체현황(32개사) 검토</p>
-                        </div>
-                        <div class="mt-6 pt-3 border-t border-slate-700">
-                            <a href="./03%20%EB%B9%84%ED%83%88%EB%A9%B4%20%EB%B3%B4%EA%B0%95%EA%B3%B5%EB%B2%95.html" class="w-full bg-amber-600 hover:bg-amber-500 text-white text-xs font-semibold py-2 px-3 rounded-xl transition flex items-center justify-center gap-1.5 shadow-md cursor-pointer">
-                                <span>상세 이동</span>
-                                <i class="fa-solid fa-arrow-right text-[10px]"></i>
-                            </a>
-                        </div>
-                    </div>
-
-                    <!-- 04. 준공계 -->
-                    <div class="bg-slate-800/90 border border-slate-700 hover:border-purple-500 rounded-2xl p-5 flex flex-col justify-between transition-all shadow-lg group">
-                        <div class="space-y-3">
-                            <div class="flex items-center justify-between">
-                                <span class="w-8 h-8 rounded-xl bg-purple-600/20 text-purple-400 flex items-center justify-center font-bold text-xs border border-purple-500/30">04</span>
-                                <span class="text-[10px] text-emerald-400 bg-emerald-950 px-2 py-0.5 rounded font-mono">완료</span>
-                            </div>
-                            <h3 class="font-bold text-white text-sm">최종 준공계</h3>
-                            <p class="text-[11px] text-slate-400 leading-relaxed">대외기안, 준공검사원, 정산 내역서 및 성과품 리스트</p>
-                        </div>
-                        <div class="mt-6 pt-3 border-t border-slate-700">
-                            <a href="./04%20%EC%A4%80%EA%B3%B5%EA%B3%84.html" class="w-full bg-purple-600 hover:bg-purple-500 text-white text-xs font-semibold py-2 px-3 rounded-xl transition flex items-center justify-center gap-1.5 shadow-md cursor-pointer">
-                                <span>상세 이동</span>
-                                <i class="fa-solid fa-arrow-right text-[10px]"></i>
-                            </a>
-                        </div>
-                    </div>
-
-                    <!-- 05. 최종 PPT -->
-                    <div class="bg-slate-800/90 border border-slate-700 hover:border-rose-500 rounded-2xl p-5 flex flex-col justify-between transition-all shadow-lg group">
-                        <div class="space-y-3">
-                            <div class="flex items-center justify-between">
-                                <span class="w-8 h-8 rounded-xl bg-rose-600/20 text-rose-400 flex items-center justify-center font-bold text-xs border border-rose-500/30">05</span>
-                                <span class="text-[10px] text-emerald-400 bg-emerald-950 px-2 py-0.5 rounded font-mono">완료</span>
-                            </div>
-                            <h3 class="font-bold text-white text-sm">최종 PPT & 뷰어</h3>
-                            <p class="text-[11px] text-slate-400 leading-relaxed">6개 장(Chapter)별 핵심 요약 및 도면 성과품 갤러리 뷰어</p>
-                        </div>
-                        <div class="mt-6 pt-3 border-t border-slate-700">
-                            <a href="./05%20%EC%B5%9C%EC%A2%85PPT.html" class="w-full bg-rose-600 hover:bg-rose-500 text-white text-xs font-semibold py-2 px-3 rounded-xl transition flex items-center justify-center gap-1.5 shadow-md cursor-pointer">
-                                <span>상세 이동</span>
-                                <i class="fa-solid fa-arrow-right text-[10px]"></i>
-                            </a>
-                        </div>
-                    </div>
-
-                </div>
-
-                <!-- 하단 안내 박스 -->
-                <div class="p-5 rounded-2xl bg-blue-950/40 border border-blue-800/60 text-xs text-blue-200 flex items-center gap-3">
-                    <i class="fa-solid fa-lightbulb text-blue-400 text-lg shrink-0"></i>
-                    <div>
-                        <strong class="text-white block mb-0.5">💡 GitHub 저장소 업로드 안내:</strong>
-                        GitHub 저장소의 동일한 폴더 위치에 본 <code class="text-blue-300 font-mono">index.html</code> 파일과 함께 <code class="text-blue-300 font-mono">01 착수계.html</code>, <code class="text-blue-300 font-mono">02 지반조사.html</code>, <code class="text-blue-300 font-mono">03 비탈면 보강공법.html</code>, <code class="text-blue-300 font-mono">04 준공계.html</code>, <code class="text-blue-300 font-mono">05 최종PPT.html</code> 파일이 모두 업로드되어 있어야 정상적으로 페이지 이동이 이루어집니다.
-                    </div>
-                </div>
-
+            <h3 class="text-sm sm:text-base font-bold text-slate-900 mb-1.5 leading-snug shrink-0 truncate">${escapeHtml(card.title)}</h3>
+            <div class="flex-1 overflow-y-auto card-scroll pr-1">
+              <p class="text-xs sm:text-sm text-slate-600 whitespace-pre-line leading-relaxed">${escapeHtml(card.content)}</p>
             </div>
+          </div>
+          <div class="mt-2 pt-2 border-t border-slate-100 flex justify-end shrink-0">
+            ${card.link ? `
+              <a href="${escapeHtml(card.link)}" target="_blank" rel="noopener noreferrer"
+                 class="text-xs font-bold text-blue-600 hover:text-blue-800 inline-flex items-center gap-1">
+                <span>바로가기 열기</span>
+                <span>↗</span>
+              </a>
+            ` : `
+              <button onclick="openEditFeedCardModal(${idx})"
+                      class="text-xs font-medium text-slate-400 hover:text-blue-600 inline-flex items-center gap-1 cursor-pointer">
+                <span>링크 등록하기</span>
+                <span>+</span>
+              </button>
+            `}
+          </div>
+        </article>
+      `).join("");
+    }
 
-        </section>
+    function incrementTableViews(idx) {
+      const list = appState.cards[appState.activeTab];
+      if (!list || !list[idx]) return;
+      list[idx].views = (parseInt(list[idx].views || "0", 10) || 0) + 1;
+      persistState();
+      renderFeedCards();
+    }
 
-    </main>
+    function moveFeedCard(idx, direction) {
+      const list = appState.cards[appState.activeTab];
+      if (!list) return;
+      const targetIdx = idx + direction;
+      if (targetIdx < 0 || targetIdx >= list.length) return;
 
-    <!-- Folder Path Modal with Easy Explorer Guide -->
-    <div id="pathModal" class="fixed inset-0 bg-slate-950/70 backdrop-blur-sm z-50 flex items-center justify-center hidden opacity-0 transition-opacity duration-300">
-        <div class="bg-slate-900 rounded-3xl max-w-xl w-full mx-4 shadow-2xl border border-slate-800 overflow-hidden transform scale-95 transition-transform duration-300" id="modal-container">
-            <div class="p-5 border-b border-slate-800 flex items-center justify-between bg-slate-800/50">
-                <h3 class="font-bold text-slate-100 text-sm flex items-center gap-2">
-                    <i class="fa-solid fa-folder-open text-blue-400"></i>
-                    <span>T방 과업 루트 폴더 경로 복사 완료</span>
-                </h3>
-                <button onclick="closePathModal()" class="text-slate-400 hover:text-slate-200 p-1 rounded-lg">
-                    <i class="fa-solid fa-xmark text-lg"></i>
-                </button>
-            </div>
-            <div class="p-6 space-y-4">
-                <div class="bg-emerald-950/40 border border-emerald-800 p-3.5 rounded-xl flex items-start gap-3">
-                    <i class="fa-solid fa-circle-check text-emerald-400 text-base mt-0.5"></i>
-                    <div>
-                        <h4 class="text-xs font-bold text-emerald-200">클립보드에 네트워크 경로가 복사되었습니다!</h4>
-                        <p class="text-xs text-emerald-300 mt-0.5">보안상 탐색기를 직접 띄울 수 없어 아래 단축키를 이용하시면 1초 만에 열 수 있습니다.</p>
-                    </div>
-                </div>
+      const temp = list[idx];
+      list[idx] = list[targetIdx];
+      list[targetIdx] = temp;
 
-                <div>
-                    <label class="block text-xs font-medium text-slate-300 mb-1">복사된 네트워크 경로:</label>
-                    <input type="text" id="pathInput" readonly value="T:\# 3팀 모음 #\03 과업별\★★ 토질\01 인천국제공항고속도로 공항입구JCT R-B구간 비탈면 안정성평가 및 보수보강 설계용역" class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3 py-2.5 text-xs text-slate-300 font-mono focus:outline-none">
-                </div>
+      persistState();
+      renderFeedCards();
+    }
 
-                <div class="bg-blue-950/40 border border-blue-800 p-4 rounded-xl text-xs text-blue-200 space-y-2">
-                    <p class="font-bold flex items-center gap-1.5">
-                        <i class="fa-solid fa-circle-info text-blue-400"></i>
-                        탐색기 빠르게 여는 방법:
-                    </p>
-                    <ol class="list-decimal list-inside space-y-1 text-blue-300">
-                        <li>키보드의 <kbd class="px-1.5 py-0.5 bg-slate-800 border border-slate-700 rounded shadow-sm font-mono font-bold">Win + R</kbd> 키를 누릅니다. (실행창 열림)</li>
-                        <li><kbd class="px-1.5 py-0.5 bg-slate-800 border border-slate-700 rounded shadow-sm font-mono font-bold">Ctrl + V</kbd>를 눌러 복사된 경로를 붙여넣습니다.</li>
-                        <li><kbd class="px-1.5 py-0.5 bg-slate-800 border border-slate-700 rounded shadow-sm font-mono font-bold">Enter</kbd>를 치면 탐색기가 바로 열립니다!</li>
-                    </ol>
-                </div>
-            </div>
-            <div class="p-4 bg-slate-800/50 border-t border-slate-800 flex justify-end gap-2">
-                <button onclick="copyModalPath()" class="px-4 py-2 bg-blue-600 hover:bg-blue-500 text-white text-xs font-medium rounded-xl transition shadow-sm flex items-center gap-1.5">
-                    <i class="fa-solid fa-copy"></i>
-                    경로 다시 복사하기
-                </button>
-                <button onclick="closePathModal()" class="px-4 py-2 bg-slate-700 hover:bg-slate-600 text-slate-200 text-xs font-medium rounded-xl transition">닫기</button>
-            </div>
+    // ===== (주)이산 전자결재 함수 =====
+    function openIsanApprovalPopup() {
+      const url = "https://ep.isaneng.co.kr/s_index_ISAN.aspx?linkurl=";
+      window.open(url, "isan_ep_popup", "width=1100,height=800,scrollbars=yes,resizable=yes");
+    }
+
+    function renderApprovals() {
+      const listEl = document.getElementById("approval-list");
+      if (!listEl) return;
+      const items = appState.approvals || [];
+
+      if (items.length === 0) {
+        listEl.innerHTML = `
+          <li class="text-center py-3 text-[11px] text-slate-400 bg-slate-50 rounded-xl border border-dashed border-slate-200">
+            등록된 결재 대기 메모가 없습니다.
+          </li>
+        `;
+        return;
+      }
+
+      listEl.innerHTML = items.map((item, idx) => `
+        <li class="flex items-center justify-between gap-2 px-2.5 py-1.5 rounded-xl border ${item.done ? "bg-slate-50 border-slate-100" : "bg-blue-50/40 border-blue-100"}">
+          <label class="flex items-center gap-2 cursor-pointer flex-1 min-w-0">
+            <input type="checkbox" ${item.done ? "checked" : ""} onchange="toggleApproval(${idx})"
+                   class="w-3.5 h-3.5 rounded text-blue-600 focus:ring-blue-500 cursor-pointer" />
+            <span class="text-xs truncate ${item.done ? "line-through text-slate-400" : "text-slate-800 font-semibold"}">
+              ${escapeHtml(item.text)}
+            </span>
+          </label>
+          <button onclick="deleteApproval(${idx})" class="text-[11px] text-slate-400 hover:text-rose-500 px-1 cursor-pointer">✕</button>
+        </li>
+      `).join("");
+    }
+
+    function addApprovalItem(e) {
+      e.preventDefault();
+      const input = document.getElementById("new-approval-input");
+      const text = input.value.trim();
+      if (!text) return;
+      if (!appState.approvals) appState.approvals = [];
+      appState.approvals.unshift({ id: "ap_" + Date.now(), text, done: false });
+      input.value = "";
+      persistState();
+      renderApprovals();
+    }
+
+    function toggleApproval(idx) {
+      appState.approvals[idx].done = !appState.approvals[idx].done;
+      persistState();
+      renderApprovals();
+    }
+
+    function deleteApproval(idx) {
+      appState.approvals.splice(idx, 1);
+      persistState();
+      renderApprovals();
+    }
+
+    // ===== 주간회의 자료 자동 생성기 =====
+    function getNextThursdayInfo() {
+      const today = new Date();
+      const dayOfWeek = today.getDay();
+      const diff = (4 - dayOfWeek + 7) % 7;
+      const thu = new Date(today.getFullYear(), today.getMonth(), today.getDate() + diff);
+      const y = thu.getFullYear();
+      const m = thu.getMonth() + 1;
+      const d = thu.getDate();
+
+      const firstDay = new Date(y, m - 1, 1);
+      const daysToThu = (4 - firstDay.getDay() + 7) % 7;
+      const firstThuDay = 1 + daysToThu;
+      const baseWeek = firstThuDay <= 3 ? 2 : 1;
+      const weekNum = Math.max(1, baseWeek + Math.floor((d - firstThuDay) / 7));
+
+      return `${y}.${String(m).padStart(2, "0")}.${String(d).padStart(2, "0")} (${m}월 ${weekNum}주차)`;
+    }
+
+    function launchWeeklyReportGenerator() {
+      window.location.href = "isanweekly://run";
+      showToast("PC의 '주간회의_생성기.pyw' 실행을 요청했습니다. (안 열리면 우측 [PC 연동파일(.reg)] 1회 실행)", "🚀");
+    }
+
+    function copyWeeklyFolderPath() {
+      if (navigator.clipboard) {
+        navigator.clipboard.writeText(WEEKLY_BASE_DIR).catch(() => {});
+      }
+      showToast("주간회의 폴더 경로가 복사되었습니다! 탐색기 주소창에 Ctrl+V 하세요.", "📁");
+    }
+
+    function downloadWeeklyRegFile() {
+      const regContent = [
+        "Windows Registry Editor Version 5.00",
+        "",
+        "[HKEY_CURRENT_USER\\Software\\Classes\\isanweekly]",
+        "@=\"URL:ISAN Weekly Report Protocol\"",
+        "\"URL Protocol\"=\"\"",
+        "",
+        "[HKEY_CURRENT_USER\\Software\\Classes\\isanweekly\\shell]",
+        "",
+        "[HKEY_CURRENT_USER\\Software\\Classes\\isanweekly\\shell\\open]",
+        "",
+        "[HKEY_CURRENT_USER\\Software\\Classes\\isanweekly\\shell\\open\\command]",
+        "@=\"\\\"cmd.exe\\\" /c start \\\"\\\" \\\"E:\\\\001 이산 토질부\\\\01 토질부 부서관리\\\\02 주간공정회의(사장님)\\\\2026\\\\12 AI 주관업무 작성\\\\주간회의_생성기.pyw\\\"\""
+      ].join("\r\n");
+
+      const blob = new Blob([regContent], { type: "application/octet-stream" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = "주간회의_생성기_PC연동등록.reg";
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+      showToast("다운로드된 .reg 파일을 더블클릭해 [예]를 누르면 이후 원클릭 실행됩니다.", "🔧");
+    }
+
+    function renderWeeklyWidget() {
+      const thuLabel = document.getElementById("next-thursday-label");
+      if (thuLabel) {
+        thuLabel.textContent = getNextThursdayInfo();
+      }
+      const listEl = document.getElementById("weekly-memo-list");
+      if (!listEl) return;
+      const items = appState.weeklyMemos || [];
+
+      if (items.length === 0) {
+        listEl.innerHTML = `
+          <li class="text-center py-2.5 text-[11px] text-slate-400 bg-slate-50 rounded-xl border border-dashed border-slate-200">
+            이번 주 주간회의에 넣을 주요 실적 메모가 없습니다.
+          </li>
+        `;
+        return;
+      }
+
+      listEl.innerHTML = items.map((item, idx) => `
+        <li class="flex items-center justify-between gap-2 px-2.5 py-1.5 rounded-xl border ${item.done ? "bg-slate-50 border-slate-100" : "bg-teal-50/40 border-teal-100"}">
+          <label class="flex items-center gap-2 cursor-pointer flex-1 min-w-0">
+            <input type="checkbox" ${item.done ? "checked" : ""} onchange="toggleWeeklyMemo(${idx})"
+                   class="w-3.5 h-3.5 rounded text-teal-600 focus:ring-teal-500 cursor-pointer" />
+            <span class="text-xs truncate ${item.done ? "line-through text-slate-400" : "text-slate-800 font-semibold"}">
+              ${escapeHtml(item.text)}
+            </span>
+          </label>
+          <button onclick="deleteWeeklyMemo(${idx})" class="text-[11px] text-slate-400 hover:text-rose-500 px-1 cursor-pointer">✕</button>
+        </li>
+      `).join("");
+    }
+
+    function addWeeklyMemo(e) {
+      e.preventDefault();
+      const input = document.getElementById("new-weekly-memo-input");
+      const text = input.value.trim();
+      if (!text) return;
+      if (!appState.weeklyMemos) appState.weeklyMemos = [];
+      appState.weeklyMemos.unshift({ id: "wm_" + Date.now(), text, done: false });
+      input.value = "";
+      persistState();
+      renderWeeklyWidget();
+    }
+
+    function toggleWeeklyMemo(idx) {
+      appState.weeklyMemos[idx].done = !appState.weeklyMemos[idx].done;
+      persistState();
+      renderWeeklyWidget();
+    }
+
+    function deleteWeeklyMemo(idx) {
+      appState.weeklyMemos.splice(idx, 1);
+      persistState();
+      renderWeeklyWidget();
+    }
+
+    // ===== 입찰 및 낙찰 =====
+    function getTodayDateStr() {
+      const d = new Date();
+      return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+    }
+
+    function openBidApiSettingModal() {
+      document.getElementById("modal-title").textContent = "나라장터 자동조회 (Apps Script URL) 설정";
+      document.getElementById("modal-body").innerHTML = `
+        <p class="text-xs text-slate-600 leading-relaxed">
+          Google Apps Script 배포 후 발급받은 <b>웹 앱 URL</b>을 입력하면 나라장터에서 개찰일자 공고 여부를 자동으로 찾아 표시합니다.
+        </p>
+        <div>
+          <label class="block text-xs font-bold text-slate-700 mb-1">Apps Script 웹 앱 URL</label>
+          <input id="m-bid-api-url" type="url" value="${escapeHtml(appState.bidApiUrl || "")}" placeholder="https://script.google.com/macros/s/.../exec" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm" />
         </div>
-    </div>
+      `;
+      document.getElementById("modal-save-btn").textContent = "저장하기";
+      document.getElementById("modal-save-btn").onclick = () => {
+        appState.bidApiUrl = document.getElementById("m-bid-api-url").value.trim();
+        persistState();
+        closeModal();
+        if (appState.bidApiUrl) {
+          syncBidsFromServer(true);
+        } else {
+          showToast("수동 조회 모드로 설정되었습니다.", "ℹ️");
+        }
+      };
+      openModal();
+    }
 
-    <!-- 푸터 -->
-    <footer class="bg-slate-900 border-t border-slate-800 mt-12 py-6 text-center text-xs text-slate-400">
-        <p>비탈면 보강 프로젝트 마스터 관제탑 & 플로우 차트 | (주)이산 토질부</p>
-    </footer>
+    async function syncBidsFromServer(forceCheck = false) {
+      const apiUrl = appState.bidApiUrl;
+      if (!apiUrl || !apiUrl.startsWith("http")) return;
+      if (_bidSyncedOnce && !forceCheck) return;
+      _bidSyncedOnce = true;
 
-    <!-- 자바스크립트 로직 -->
-    <script>
-        const targetPath = "T:\\# 3팀 모음 #\\03 과업별\\★★ 토질\\01 인천국제공항고속도로 공항입구JCT R-B구간 비탈면 안정성평가 및 보수보강 설계용역";
+      const labelEl = document.getElementById("bid-last-check-label");
+      if (labelEl) labelEl.textContent = "나라장터 조회 중...";
 
-        function openPathModal() {
-            const modal = document.getElementById('pathModal');
-            const container = document.getElementById('modal-container');
-            
-            modal.classList.remove('hidden');
-            setTimeout(() => {
-                modal.classList.remove('opacity-0');
-                container.classList.remove('scale-95');
-                container.classList.add('scale-100');
-            }, 10);
+      try {
+        const reqUrl = forceCheck ? `${apiUrl}?action=check` : `${apiUrl}?action=list`;
+        const res = await fetch(reqUrl);
+        const data = await res.json();
+        if (data && data.ok && Array.isArray(data.bids)) {
+          const prevMap = {};
+          (appState.bids || []).forEach(old => { prevMap[old.keyword] = old; });
 
-            copyToClipboard(targetPath);
+          appState.bids = data.bids.map((b, i) => {
+            const prev = prevMap[b.keyword] || {};
+            const dateMatch = (b.openDate || b.summary || "").match(/20\d{2}-\d{2}-\d{2}/);
+            const detectedDate = b.openDate || (dateMatch ? dateMatch[0] : "") || prev.openDate || "";
+            const isOpened = Boolean(detectedDate);
+
+            return {
+              id: "bid_" + i,
+              keyword: b.keyword,
+              status: isOpened ? "opened" : "none",
+              openDate: detectedDate,
+              lastChecked: b.lastChecked || getTodayDateStr(),
+              summary: b.summary || prev.summary || ""
+            };
+          });
+          persistState();
+          renderBids();
+          if (forceCheck) {
+            showToast("나라장터 개찰일자 자동 조회 완료!", "✅");
+          }
+        }
+      } catch (e) {
+        console.error("G2B Sync Error:", e);
+        if (labelEl) labelEl.textContent = "자동연동 대기";
+        if (forceCheck) {
+          showToast("서버 연결 실패: Apps Script 배포 권한(모든 사용자)을 확인하세요.", "⚠️");
+        }
+      }
+    }
+
+    function runDailyBidCheck(manualTrigger = false) {
+      if (appState.bidApiUrl && appState.bidApiUrl.startsWith("http")) {
+        syncBidsFromServer(true);
+        return;
+      }
+      if (!appState.bids) appState.bids = [];
+      const todayStr = getTodayDateStr();
+      appState.bids.forEach(item => {
+        item.lastChecked = todayStr;
+      });
+      persistState();
+      renderBids();
+
+      if (manualTrigger) {
+        if (appState.bids[0] && navigator.clipboard) {
+          navigator.clipboard.writeText(appState.bids[0].keyword).catch(() => {});
+        }
+        window.open("https://www.g2b.go.kr/", "_blank", "noopener,noreferrer");
+        showToast("키워드가 복사되었습니다. 나라장터에서 Ctrl+V로 조회하세요.", "📢");
+      }
+    }
+
+    function openG2BWithKeyword(idx) {
+      const item = appState.bids[idx];
+      if (!item) return;
+      item.lastChecked = getTodayDateStr();
+      persistState();
+      renderBids();
+
+      if (navigator.clipboard) {
+        navigator.clipboard.writeText(item.keyword).catch(() => {});
+      }
+      window.open("https://www.g2b.go.kr/", "_blank", "noopener,noreferrer");
+      showToast(`'${item.keyword}' 복사 완료! 나라장터 검색창에 Ctrl+V로 확인하세요.`, "🔍");
+    }
+
+    function addBidKeyword(e) {
+      e.preventDefault();
+      const input = document.getElementById("new-bid-input");
+      const keyword = input.value.trim();
+      if (!keyword) return;
+      if (!appState.bids) appState.bids = [];
+
+      appState.bids.unshift({
+        id: "bid_" + Date.now(),
+        keyword,
+        status: "none",
+        openDate: "",
+        lastChecked: getTodayDateStr(),
+        summary: "개찰일자 자동 조회 중..."
+      });
+      input.value = "";
+      persistState();
+      renderBids();
+
+      if (appState.bidApiUrl && appState.bidApiUrl.startsWith("http")) {
+        fetch(`${appState.bidApiUrl}?action=add&keyword=${encodeURIComponent(keyword)}`)
+          .then(() => syncBidsFromServer(true))
+          .catch(() => {});
+      }
+      showToast(`'${keyword}' 등록 완료! 나라장터 개찰일자를 자동 검색합니다.`, "📢");
+    }
+
+    function deleteBidKeyword(idx) {
+      const target = appState.bids[idx];
+      appState.bids.splice(idx, 1);
+      persistState();
+      renderBids();
+      if (target && appState.bidApiUrl && appState.bidApiUrl.startsWith("http")) {
+        fetch(`${appState.bidApiUrl}?action=delete&keyword=${encodeURIComponent(target.keyword)}`).catch(() => {});
+      }
+    }
+
+    function renderBids() {
+      const listEl = document.getElementById("bid-list");
+      const labelEl = document.getElementById("bid-last-check-label");
+      const dotEl = document.getElementById("bid-header-dot");
+      if (!listEl) return;
+
+      const todayStr = getTodayDateStr();
+      if (!appState.bids) appState.bids = [];
+
+      const hasOpened = appState.bids.some(b => Boolean(b.openDate) || b.status === "opened");
+      if (dotEl) {
+        dotEl.className = hasOpened
+          ? "w-2.5 h-2.5 rounded-full bg-rose-600 animate-ping shrink-0"
+          : "w-2.5 h-2.5 rounded-full bg-blue-600 shrink-0";
+      }
+      if (labelEl) {
+        labelEl.textContent = appState.bidApiUrl ? `${todayStr} 자동연동 중` : `${todayStr} 기준`;
+      }
+
+      if (appState.bids.length === 0) {
+        listEl.innerHTML = `
+          <li class="text-center py-3 text-[11px] text-slate-400 bg-slate-50 rounded-xl border border-dashed border-slate-200">
+            감시할 입찰 공고 키워드를 등록하세요.
+          </li>
+        `;
+        return;
+      }
+
+      listEl.innerHTML = appState.bids.map((item, idx) => {
+        const hasOpenDate = Boolean(item.openDate);
+        const rowStyle = hasOpenDate ? "bg-rose-50/85 border-rose-300" : "bg-blue-50/30 border-blue-100";
+        const badgeStyle = hasOpenDate ? "bg-rose-600 text-white" : "bg-blue-600 text-white";
+        const badgeText = hasOpenDate ? `공고일자 ${item.openDate}` : "개찰일자 공고 없음";
+
+        return `
+          <li class="p-2.5 rounded-xl border ${rowStyle} transition">
+            <div class="flex items-center justify-between gap-2">
+              <div class="min-w-0 flex-1">
+                <div class="flex items-center gap-1.5 flex-wrap">
+                  <span class="text-xs font-extrabold text-slate-900 truncate">${escapeHtml(item.keyword)}</span>
+                  <span class="px-2 py-0.5 rounded-md text-[10px] font-extrabold ${badgeStyle} shrink-0">
+                    ${escapeHtml(badgeText)}
+                  </span>
+                </div>
+                ${item.summary ? `
+                  <div class="text-[11px] font-bold ${hasOpenDate ? "text-rose-700" : "text-slate-600"} mt-1 break-keep leading-snug">
+                    ${escapeHtml(item.summary)}
+                  </div>
+                ` : `
+                  <div class="text-[10px] text-slate-400 mt-0.5">
+                    최근 확인: ${escapeHtml(item.lastChecked || todayStr)}
+                  </div>
+                `}
+              </div>
+
+              <div class="flex items-center gap-1 shrink-0">
+                <button onclick="openG2BWithKeyword(${idx})" title="키워드 복사 후 나라장터 열기"
+                        class="px-2 py-1 rounded-lg text-[11px] font-bold ${hasOpenDate ? "bg-rose-100 text-rose-700 hover:bg-rose-200" : "bg-white border border-slate-200 text-slate-700 hover:border-blue-400 hover:text-blue-600"} transition cursor-pointer">
+                  조회 ↗
+                </button>
+                <button onclick="deleteBidKeyword(${idx})" title="삭제"
+                        class="text-[11px] text-slate-400 hover:text-rose-500 px-1 cursor-pointer">✕</button>
+              </div>
+            </div>
+          </li>
+        `;
+      }).join("");
+    }
+
+    // ===== 오늘의 할 일 =====
+    function renderTodos() {
+      const listEl = document.getElementById("todo-list");
+      const doneCount = appState.todos.filter(t => t.done).length;
+      document.getElementById("todo-progress").textContent = `${doneCount}/${appState.todos.length}`;
+
+      listEl.innerHTML = appState.todos.map((todo, idx) => `
+        <li class="flex items-center justify-between gap-2 p-2.5 rounded-xl border ${todo.done ? "bg-slate-50 border-slate-100" : "bg-white border-slate-200"}">
+          <div class="flex items-center gap-2 flex-1 min-w-0">
+            <input type="checkbox" ${todo.done ? "checked" : ""} onchange="toggleTodo(${idx})"
+                   class="w-4 h-4 rounded text-blue-600 focus:ring-blue-500 cursor-pointer shrink-0" />
+            <span ondblclick="openEditTodoModal(${idx})" title="더블 클릭하거나 우측 [수정] 버튼을 눌러 편집"
+                  class="text-xs sm:text-sm truncate cursor-pointer flex-1 ${todo.done ? "line-through text-slate-400" : "text-slate-800 font-medium"}">
+              ${escapeHtml(todo.text)}
+            </span>
+          </div>
+          <div class="flex items-center gap-1 shrink-0">
+            <button onclick="openEditTodoModal(${idx})" title="할 일 수정"
+                    class="text-[11px] text-slate-400 hover:text-blue-600 px-1.5 py-0.5 rounded cursor-pointer">수정</button>
+            <button onclick="deleteTodo(${idx})" title="할 일 삭제"
+                    class="text-xs text-slate-400 hover:text-rose-500 px-1 cursor-pointer">✕</button>
+          </div>
+        </li>
+      `).join("");
+    }
+
+    function openEditTodoModal(idx) {
+      const todo = appState.todos[idx];
+      if (!todo) return;
+
+      document.getElementById("modal-title").textContent = "핵심 루틴 & 할 일 수정";
+      document.getElementById("modal-body").innerHTML = `
+        <div>
+          <label class="block text-xs font-bold text-slate-700 mb-1">할 일 내용</label>
+          <input id="m-todo-text" type="text" value="${escapeHtml(todo.text)}"
+                 onkeydown="if(event.key==='Enter'){ event.preventDefault(); document.getElementById('modal-save-btn').click(); }"
+                 class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm focus:border-blue-500 focus:outline-none" />
+        </div>
+      `;
+
+      document.getElementById("modal-save-btn").textContent = "저장하기";
+      document.getElementById("modal-save-btn").onclick = () => {
+        const newText = document.getElementById("m-todo-text").value.trim();
+        if (!newText) {
+          showToast("할 일 내용을 입력해주세요.", "⚠️");
+          return;
+        }
+        appState.todos[idx].text = newText;
+        persistState();
+        renderTodos();
+        closeModal();
+        showToast("할 일이 수정되었습니다.");
+      };
+
+      openModal();
+      setTimeout(() => {
+        const input = document.getElementById("m-todo-text");
+        if (input) {
+          input.focus();
+          input.select();
+        }
+      }, 50);
+    }
+
+    function toggleEditMode() {
+      isEditMode = !isEditMode;
+      const btn = document.getElementById("toggle-edit-btn");
+      const label = document.getElementById("edit-btn-label");
+      if (isEditMode) {
+        btn.classList.remove("bg-white", "text-slate-700", "border-slate-300");
+        btn.classList.add("bg-amber-500", "text-white", "border-amber-500");
+        label.textContent = "편집 완료";
+        showToast("편집 모드: 상단 문구와 바로가기 아이콘을 클릭해 수정하세요.", "✏️");
+      } else {
+        btn.classList.add("bg-white", "text-slate-700", "border-slate-300");
+        btn.classList.remove("bg-amber-500", "text-white", "border-amber-500");
+        label.textContent = "상단/피드 편집";
+        saveTopBanner(document.getElementById("top-banner-text").innerText);
+      }
+      renderAll();
+    }
+
+    function saveTopBanner(text) {
+      const cleaned = text.trim();
+      if (cleaned) {
+        appState.bannerText = cleaned;
+        persistState();
+      }
+    }
+
+    function handleSearch(e) {
+      e.preventDefault();
+      const query = document.getElementById("search-input").value.trim();
+      const engine = document.getElementById("search-engine").value;
+      if (!query) {
+        showToast("검색어를 입력해주세요.", "🔍");
+        return;
+      }
+      const encoded = encodeURIComponent(query);
+      let url = `https://www.google.com/search?q=${encoded}`;
+      if (engine === "naver") url = `https://search.naver.com/search.naver?query=${encoded}`;
+      else if (engine === "kds") url = `https://www.google.com/search?q=site:kcsc.re.kr+${encoded}`;
+      else if (engine === "youtube") url = `https://www.youtube.com/results?search_query=${encoded}`;
+      else if (engine === "github") url = `https://github.com/search?q=${encoded}`;
+      else if (engine === "scholar") url = `https://scholar.google.com/scholar?q=${encoded}`;
+
+      window.open(url, "_blank", "noopener,noreferrer");
+    }
+
+    function switchTab(tabId) {
+      appState.activeTab = tabId;
+      persistState();
+      renderTabs();
+      renderSubtool();
+      renderFeedCards();
+    }
+
+    function resetToDefaultTab() {
+      switchTab(appState.tabs[0].id);
+    }
+
+    function saveScratchpad(val) {
+      appState.scratchpad = val;
+      persistState();
+    }
+
+    function saveGratitude(val) {
+      appState.gratitude = val;
+      persistState();
+    }
+
+    function addTodo(e) {
+      e.preventDefault();
+      const input = document.getElementById("new-todo-input");
+      const text = input.value.trim();
+      if (!text) return;
+      appState.todos.unshift({ id: "t_" + Date.now(), text, done: false });
+      input.value = "";
+      persistState();
+      renderTodos();
+    }
+
+    function toggleTodo(idx) {
+      appState.todos[idx].done = !appState.todos[idx].done;
+      persistState();
+      renderTodos();
+    }
+
+    function deleteTodo(idx) {
+      appState.todos.splice(idx, 1);
+      persistState();
+      renderTodos();
+    }
+
+    function openQuickLinkModal(editIdx = null) {
+      const isEdit = editIdx !== null;
+      const item = isEdit ? appState.quickLinks[editIdx] : { icon: "🔗", title: "", url: "https://" };
+
+      document.getElementById("modal-title").textContent = isEdit ? "바로가기 수정" : "새 바로가기 추가";
+      document.getElementById("modal-body").innerHTML = `
+        <div>
+          <label class="block text-xs font-bold text-slate-700 mb-1">아이콘 (이모지 또는 youtube / kakaotalk / hwp)</label>
+          <input id="m-ql-icon" type="text" value="${escapeHtml(item.icon)}" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm" />
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-slate-700 mb-1">이름</label>
+          <input id="m-ql-title" type="text" value="${escapeHtml(item.title)}" placeholder="예: 네이버 날씨" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm" />
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-slate-700 mb-1">연결 URL</label>
+          <input id="m-ql-url" type="text" value="${escapeHtml(item.url)}" placeholder="https://..." class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm" />
+        </div>
+      `;
+
+      document.getElementById("modal-save-btn").textContent = "저장하기";
+      document.getElementById("modal-save-btn").onclick = () => {
+        const icon = document.getElementById("m-ql-icon").value.trim() || "🔗";
+        const title = document.getElementById("m-ql-title").value.trim();
+        const url = document.getElementById("m-ql-url").value.trim();
+        if (!title || !url) {
+          showToast("이름과 URL을 모두 입력해주세요.", "⚠️");
+          return;
+        }
+        if (isEdit) {
+          appState.quickLinks[editIdx] = { ...item, icon, title, url };
+        } else {
+          appState.quickLinks.push({ id: "ql_" + Date.now(), icon, title, url });
+        }
+        persistState();
+        renderQuickLinks();
+        closeModal();
+        showToast("바로가기가 저장되었습니다.");
+      };
+
+      openModal();
+    }
+
+    function deleteQuickLink(idx) {
+      appState.quickLinks.splice(idx, 1);
+      persistState();
+      renderQuickLinks();
+      showToast("바로가기가 삭제되었습니다.", "🗑️");
+    }
+
+    function openAddFeedCardModal() {
+      openFeedCardModal(null);
+    }
+
+    function openEditFeedCardModal(idx) {
+      openFeedCardModal(idx);
+    }
+
+    function openFeedCardModal(editIdx = null) {
+      const isEdit = editIdx !== null;
+      const isAiTab = appState.activeTab === "language";
+      const isTableTab = appState.activeTab === "fitness";
+      const list = appState.cards[appState.activeTab] || [];
+      const item = isEdit
+        ? list[editIdx]
+        : (isTableTab
+            ? { badge: "토질부 자체개발", org: "토질부", date: "2026년 12월", title: "", views: "0", link: "" }
+            : isAiTab
+              ? { badge: "해외", icon: "🤖", title: "", subtitle: "", content: "", link: "" }
+              : { badge: "NEWS", title: "", content: "", link: "" });
+
+      document.getElementById("modal-title").textContent = isTableTab
+        ? (isEdit ? "표 항목 수정" : "새 표 항목 추가")
+        : isAiTab
+          ? (isEdit ? "AI 서비스 버튼 수정" : "새 AI 서비스 버튼 추가")
+          : (isEdit ? "피드 카드 수정" : "새 피드 카드 추가");
+
+      if (isTableTab) {
+        document.getElementById("modal-body").innerHTML = `
+          <div class="grid grid-cols-2 gap-2">
+            <div>
+              <label class="block text-xs font-bold text-slate-700 mb-1">구분</label>
+              <input id="m-card-badge" type="text" value="${escapeHtml(item.badge || "")}" placeholder="예: 토질부 자체개발" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm" />
+            </div>
+            <div>
+              <label class="block text-xs font-bold text-slate-700 mb-1">주관</label>
+              <input id="m-card-org" type="text" value="${escapeHtml(item.org || "")}" placeholder="예: 토질부 1팀" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm" />
+            </div>
+          </div>
+          <div class="grid grid-cols-2 gap-2">
+            <div>
+              <label class="block text-xs font-bold text-slate-700 mb-1">도입시기</label>
+              <input id="m-card-date" type="text" value="${escapeHtml(item.date || "")}" placeholder="예: 2026년 12월" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm" />
+            </div>
+            <div>
+              <label class="block text-xs font-bold text-slate-700 mb-1">조회수</label>
+              <input id="m-card-views" type="number" value="${escapeHtml(String(item.views || "0"))}" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm" />
+            </div>
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">제목</label>
+            <input id="m-card-title" type="text" value="${escapeHtml(item.title)}" placeholder="제목을 입력하세요" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm" />
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">연결 링크 (제목 클릭 시 열릴 URL)</label>
+            <input id="m-card-link" type="text" value="${escapeHtml(item.link || "")}" placeholder="https://... 또는 ./파일명" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm" />
+          </div>
+        `;
+      } else if (isAiTab) {
+        document.getElementById("modal-body").innerHTML = `
+          <div class="grid grid-cols-2 gap-2">
+            <div>
+              <label class="block text-xs font-bold text-slate-700 mb-1">구분 (해외 / 국내)</label>
+              <input id="m-card-badge" type="text" value="${escapeHtml(item.badge || "해외")}" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm" />
+            </div>
+            <div>
+              <label class="block text-xs font-bold text-slate-700 mb-1">아이콘 (이모지)</label>
+              <input id="m-card-icon" type="text" value="${escapeHtml(item.icon || "🤖")}" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm" />
+            </div>
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">AI 서비스명</label>
+            <input id="m-card-title" type="text" value="${escapeHtml(item.title)}" placeholder="예: ChatGPT" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm" />
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">핵심 한 줄 설명 (파란 글씨)</label>
+            <input id="m-card-subtitle" type="text" value="${escapeHtml(item.subtitle || "")}" placeholder="예: 대화형 AI" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm" />
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">해시태그 설명</label>
+            <input id="m-card-content" type="text" value="${escapeHtml(item.content)}" placeholder="예: #텍스트생성 #요약 #실시간검색" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm" />
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">연결 URL</label>
+            <input id="m-card-link" type="text" value="${escapeHtml(item.link || "")}" placeholder="https://..." class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm" />
+          </div>
+        `;
+      } else {
+        document.getElementById("modal-body").innerHTML = `
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">분류 태그</label>
+            <input id="m-card-badge" type="text" value="${escapeHtml(item.badge)}" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm" />
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">제목</label>
+            <input id="m-card-title" type="text" value="${escapeHtml(item.title)}" placeholder="카드 제목을 입력하세요" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm" />
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">내용 (줄바꿈 지원)</label>
+            <textarea id="m-card-content" rows="4" placeholder="핵심 내용을 입력하세요" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm">${escapeHtml(item.content)}</textarea>
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">참고 링크 (선택)</label>
+            <input id="m-card-link" type="text" value="${escapeHtml(item.link || "")}" placeholder="https://... 또는 ./파일명.png" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm" />
+          </div>
+        `;
+      }
+
+      document.getElementById("modal-save-btn").textContent = "저장하기";
+      document.getElementById("modal-save-btn").onclick = () => {
+        const badge = document.getElementById("m-card-badge").value.trim() || (isAiTab ? "해외" : "NEWS");
+        const title = document.getElementById("m-card-title").value.trim();
+        const link = document.getElementById("m-card-link").value.trim();
+
+        if (!title) {
+          showToast("제목을 입력해주세요.", "⚠️");
+          return;
+        }
+        if (!appState.cards[appState.activeTab]) appState.cards[appState.activeTab] = [];
+
+        let newCardData;
+        if (isTableTab) {
+          newCardData = {
+            ...item,
+            badge,
+            org: document.getElementById("m-card-org").value.trim() || "-",
+            date: document.getElementById("m-card-date").value.trim() || "-",
+            title,
+            views: document.getElementById("m-card-views").value.trim() || "0",
+            link
+          };
+        } else {
+          const content = document.getElementById("m-card-content").value.trim();
+          if (!content) {
+            showToast("내용을 입력해주세요.", "⚠️");
+            return;
+          }
+          const iconEl = document.getElementById("m-card-icon");
+          const subEl = document.getElementById("m-card-subtitle");
+          newCardData = {
+            ...item,
+            badge,
+            title,
+            content,
+            link,
+            ...(iconEl ? { icon: iconEl.value.trim() || "🤖" } : {}),
+            ...(subEl ? { subtitle: subEl.value.trim() || "AI 도구" } : {})
+          };
         }
 
-        function closePathModal() {
-            const modal = document.getElementById('pathModal');
-            const container = document.getElementById('modal-container');
-            
-            modal.classList.add('opacity-0');
-            container.classList.remove('scale-100');
-            container.classList.add('scale-95');
-            setTimeout(() => {
-                modal.classList.add('hidden');
-            }, 300);
+        if (isEdit) {
+          appState.cards[appState.activeTab][editIdx] = newCardData;
+        } else {
+          appState.cards[appState.activeTab].unshift({
+            id: "c_" + Date.now(),
+            ...newCardData
+          });
         }
+        persistState();
+        renderFeedCards();
+        closeModal();
+        showToast("저장되었습니다.");
+      };
 
-        function copyModalPath() {
-            copyToClipboard(targetPath);
-            const inputField = document.getElementById('pathInput');
-            inputField.select();
-        }
+      openModal();
+    }
 
-        function copyToClipboard(text) {
-            if (navigator.clipboard && navigator.clipboard.writeText) {
-                navigator.clipboard.writeText(text).catch(err => {
-                    fallbackCopy(text);
-                });
-            } else {
-                fallbackCopy(text);
-            }
-        }
+    function deleteFeedCard(idx) {
+      appState.cards[appState.activeTab].splice(idx, 1);
+      persistState();
+      renderFeedCards();
+      showToast("삭제되었습니다.", "🗑️");
+    }
 
-        function fallbackCopy(text) {
-            const textArea = document.createElement("textarea");
-            textArea.value = text;
-            textArea.style.position = "fixed";
-            document.body.appendChild(textArea);
-            textArea.focus();
-            textArea.select();
-            try {
-                document.execCommand('copy');
-            } catch (err) {
-                console.error('클립보드 복사 실패', err);
-            }
-            document.body.removeChild(textArea);
+    function openModal() {
+      const overlay = document.getElementById("modal-overlay");
+      overlay.classList.remove("hidden");
+      overlay.classList.add("flex");
+    }
+
+    function closeModal() {
+      const overlay = document.getElementById("modal-overlay");
+      overlay.classList.add("hidden");
+      overlay.classList.remove("flex");
+    }
+
+    function copyExportFolderPath() {
+      if (navigator.clipboard) {
+        navigator.clipboard.writeText(EXPORT_TARGET_DIR).catch(() => {});
+      }
+      showToast("저장 경로가 복사되었습니다! 저장 창 주소란에 Ctrl+V 하세요.", "📁");
+    }
+
+    // 지정 폴더(G:\내문서\내 문서\010 지반조사\013 AI분석 프로그램\001 홈페이지 만들기)에 직접 저장 지원
+    async function exportUpdatedHTML() {
+      const currentBanner = document.getElementById("top-banner-text").innerText.trim();
+      if (currentBanner) appState.bannerText = currentBanner;
+      persistState();
+
+      const clone = document.documentElement.cloneNode(true);
+      clone.querySelectorAll("style").forEach((s, i) => { if (i > 0) s.remove(); });
+      ["quick-links-container", "feed-tabs", "tab-subtool-area", "feed-cards-container", "todo-list", "approval-list", "weekly-memo-list", "bid-list", "modal-body"].forEach(id => {
+        const el = clone.querySelector("#" + id);
+        if (el) el.innerHTML = "";
+      });
+
+      let fullHtml = "<!DOCTYPE html>\n" + clone.outerHTML;
+      const stateBlockRegex = /\/\/ \[INITIAL_STATE_START\][\s\S]*?\/\/ \[INITIAL_STATE_END\]/;
+      const updatedStateBlock = `// [INITIAL_STATE_START]\n    const DEFAULT_STATE = ${JSON.stringify(appState, null, 6)};\n    // [INITIAL_STATE_END]`;
+
+      if (stateBlockRegex.test(fullHtml)) {
+        fullHtml = fullHtml.replace(stateBlockRegex, updatedStateBlock);
+      }
+
+      if (navigator.clipboard) {
+        navigator.clipboard.writeText(EXPORT_TARGET_DIR).catch(() => {});
+      }
+
+      // 1) 최신 브라우저 File System Access API로 폴더 지정 직접 저장
+      if (window.showSaveFilePicker) {
+        try {
+          showToast("저장 경로가 복사되었습니다! 창이 열리면 주소창에 Ctrl+V 후 저장하세요.", "📁");
+          const handle = await window.showSaveFilePicker({
+            suggestedName: "index.html",
+            startIn: "documents",
+            types: [{
+              description: "HTML 파일",
+              accept: { "text/html": [".html"] }
+            }]
+          });
+          const writable = await handle.createWritable();
+          await writable.write(fullHtml);
+          await writable.close();
+          showToast("지정 위치에 index.html 저장 완료!", "🚀");
+          return;
+        } catch (err) {
+          if (err && err.name === "AbortError") return;
+          console.warn("showSaveFilePicker fallback:", err);
         }
-    </script>
-</body>
-</html>
+      }
+
+      // 2) 일반 다운로드 방식 폴백
+      const blob = new Blob([fullHtml], { type: "text/html;charset=utf-8" });
+      const downloadUrl = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = downloadUrl;
+      a.download = "index.html";
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(downloadUrl);
+
+      showToast("index.html 다운로드 완료! (경로 복사됨: G:\\내문서\\...\\001 홈페이지 만들기)", "🚀");
+    }
+
+    function resetAllDataToDefault() {
+      localStorage.removeItem(STORAGE_KEY);
+      localStorage.setItem(HASH_KEY, JSON.stringify(DEFAULT_STATE));
+      appState = JSON.parse(JSON.stringify(DEFAULT_STATE));
+      renderAll();
+      showToast("코드의 기본값으로 초기화되었습니다.", "🔄");
+    }
+
+    function escapeHtml(str) {
+      if (typeof str !== "string") return "";
+      return str
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#039;");
+    }
+
+    window.addEventListener("DOMContentLoaded", () => {
+      renderAll();
+    });
+  </script>
+
+</body></html>
