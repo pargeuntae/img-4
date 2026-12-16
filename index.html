@@ -81,7 +81,7 @@
       </div>
 
       <div class="flex items-center gap-2 shrink-0">
-        <span id="last-saved-badge" class="hidden sm:inline text-xs text-slate-400">저장됨 (13:53)</span>
+        <span id="last-saved-badge" class="hidden sm:inline text-xs text-slate-400">저장됨 (14:25)</span>
         <button onclick="copyExportFolderPath()" title="G:\내문서\내 문서\010 지반조사\013 AI분석 프로그램\001 홈페이지 만들기 경로 복사" class="px-2.5 py-1.5 rounded-xl text-xs font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200 border border-slate-200 transition flex items-center gap-1 cursor-pointer">
           <span>📁</span>
           <span class="hidden md:inline">저장경로 복사</span>
@@ -1289,9 +1289,7 @@ function openBulkImportModal() {
                   </tr>
                 ` : list.map((row, idx) => {
                   const rowNum = total - idx;
-                  const titleHtml = row.link
-                    ? `<a href="${escapeHtml(row.link)}" target="_blank" rel="noopener noreferrer" class="text-slate-900 hover:text-blue-600 hover:underline font-semibold">${escapeHtml(row.title)}</a>`
-                    : `<span onclick="openEditFeedCardModal(${idx})" title="클릭하여 내용/링크 확인 및 수정" class="cursor-pointer text-slate-900 hover:text-blue-600 font-semibold">${escapeHtml(row.title)}</span>`;
+                  const titleHtml = renderBoardTitleLink(row, idx);
 
                   return `
                     <tr class="hover:bg-slate-50/80 transition">
@@ -1362,12 +1360,7 @@ function openBulkImportModal() {
                     const rowNum = total - idx;
                     const isFirst = idx === 0;
                     const isLast = idx === total - 1;
-                    const titleCell = row.link
-                      ? `<a href="${escapeHtml(row.link)}" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1.5 text-slate-900 hover:text-blue-600 hover:underline font-bold">
-                           <span>${escapeHtml(row.title)}</span>
-                           <span class="px-1.5 py-0.5 text-[10px] font-bold rounded bg-blue-50 text-blue-600 border border-blue-200 shrink-0">연결 ↗</span>
-                         </a>`
-                      : `<span onclick="openEditFeedCardModal(${idx})" title="클릭하여 링크 등록" class="cursor-pointer font-bold text-slate-900 hover:text-blue-600">${escapeHtml(row.title)}</span>`;
+                    const titleCell = renderBoardTitleLink(row, idx);
 
                     return `
                       <tr class="hover:bg-slate-50/80 transition">
@@ -1449,7 +1442,84 @@ function openBulkImportModal() {
         </article>
       `).join("");
     }
+// ===== 부서 공지사항 & 토질부의 AI 공통 제목 링크 생성 =====
+    function renderBoardTitleLink(row, idx) {
+      const rawLink = (row.link || "").trim();
+      const title = escapeHtml(row.title);
 
+      // 1) 링크나 경로가 없는 경우 -> 클릭 시 등록/수정 모달
+      if (!rawLink) {
+        return `<span onclick="openEditFeedCardModal(${idx})" title="클릭하여 URL 또는 폴더경로 등록" class="cursor-pointer font-semibold text-slate-900 hover:text-blue-600">${title}</span>`;
+      }
+
+      // 2) http:// 또는 https:// 웹 주소인 경우 -> 새 탭 연결
+      if (/^https?:\/\//i.test(rawLink)) {
+        return `
+          <a href="${escapeHtml(rawLink)}" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1.5 text-slate-900 hover:text-blue-600 hover:underline font-semibold">
+            <span>${title}</span>
+            <span class="px-1.5 py-0.5 text-[10px] font-bold rounded bg-blue-50 text-blue-600 border border-blue-200 shrink-0">연결 ↗</span>
+          </a>`;
+      }
+
+      // 3) T:\ 등 폴더 경로인 경우 -> 클릭 시 경로 표시 + 자동 복사
+      return `
+        <button type="button" onclick="openFolderPathModal(${idx})" class="inline-flex items-center gap-1.5 text-left text-slate-900 hover:text-amber-700 hover:underline font-semibold cursor-pointer">
+          <span>${title}</span>
+          <span class="px-1.5 py-0.5 text-[10px] font-bold rounded bg-amber-50 text-amber-800 border border-amber-200 shrink-0">📁 경로복사</span>
+        </button>`;
+    }
+
+    // ===== 폴더 경로 표시 및 클립보드 자동 복사 =====
+    function openFolderPathModal(idx) {
+      const list = appState.cards[appState.activeTab] || [];
+      const row = list[idx];
+      if (!row) return;
+
+      const folderPath = (row.link || "").trim();
+
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(folderPath).catch(() => {});
+      }
+      showToast("경로 복사했습니다.", "📁");
+
+      document.getElementById("modal-title").textContent = "📁 폴더 경로 안내";
+      document.getElementById("modal-body").innerHTML = `
+        <div class="p-3 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-900 font-bold text-xs">
+          ✅ 경로 복사했습니다. (탐색기 주소창에 Ctrl + V 하세요)
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-slate-700 mb-1">복사된 폴더 경로</label>
+          <div class="p-3 rounded-xl bg-slate-100 border border-slate-200 font-mono text-xs text-slate-900 break-all select-all">
+            ${escapeHtml(folderPath)}
+          </div>
+        </div>
+        <div class="p-3 rounded-xl bg-slate-50 border border-slate-200 text-xs text-slate-600 space-y-1">
+          <div class="font-bold text-slate-800">💡 폴더 바로 열기</div>
+          <div>1. 키보드 <b>Win + E</b> 를 눌러 파일 탐색기를 엽니다.</div>
+          <div>2. 상단 주소창 클릭 후 <b>Ctrl + V</b> → <b>Enter</b> 를 누릅니다.</div>
+        </div>
+      `;
+
+      const saveBtn = document.getElementById("modal-save-btn");
+      saveBtn.textContent = "다시 복사";
+      saveBtn.onclick = () => {
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(folderPath).catch(() => {});
+        }
+        showToast("경로 복사했습니다.", "📁");
+      };
+      openModal();
+    }
+
+    function deleteFeedCard(idx) {
+      const list = appState.cards[appState.activeTab];
+      if (!list || !list[idx]) return;
+      if (!confirm(`'${list[idx].title}' 항목을 삭제하시겠습니까?`)) return;
+      list.splice(idx, 1);
+      persistState();
+      renderFeedCards();
+      showToast("삭제되었습니다.", "🗑️");
+    }
     function incrementTableViews(idx) {
       const list = appState.cards[appState.activeTab];
       if (!list || !list[idx]) return;
@@ -2338,4 +2408,42 @@ function openBulkImportModal() {
     });
   </script>
 
+<!-- Code injected by live-server -->
+<script>
+	// <![CDATA[  <-- For SVG support
+	if ('WebSocket' in window) {
+		(function () {
+			function refreshCSS() {
+				var sheets = [].slice.call(document.getElementsByTagName("link"));
+				var head = document.getElementsByTagName("head")[0];
+				for (var i = 0; i < sheets.length; ++i) {
+					var elem = sheets[i];
+					var parent = elem.parentElement || head;
+					parent.removeChild(elem);
+					var rel = elem.rel;
+					if (elem.href && typeof rel != "string" || rel.length == 0 || rel.toLowerCase() == "stylesheet") {
+						var url = elem.href.replace(/(&|\?)_cacheOverride=\d+/, '');
+						elem.href = url + (url.indexOf('?') >= 0 ? '&' : '?') + '_cacheOverride=' + (new Date().valueOf());
+					}
+					parent.appendChild(elem);
+				}
+			}
+			var protocol = window.location.protocol === 'http:' ? 'ws://' : 'wss://';
+			var address = protocol + window.location.host + window.location.pathname + '/ws';
+			var socket = new WebSocket(address);
+			socket.onmessage = function (msg) {
+				if (msg.data == 'reload') window.location.reload();
+				else if (msg.data == 'refreshcss') refreshCSS();
+			};
+			if (sessionStorage && !sessionStorage.getItem('IsThisFirstTime_Log_From_LiveServer')) {
+				console.log('Live reload enabled.');
+				sessionStorage.setItem('IsThisFirstTime_Log_From_LiveServer', true);
+			}
+		})();
+	}
+	else {
+		console.error('Upgrade your browser. This Browser is NOT supported WebSocket for Live-Reloading.');
+	}
+	// ]]>
+</script>
 </body></html>
