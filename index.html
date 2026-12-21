@@ -54,20 +54,20 @@
   <!-- Toast Notification Banner -->
   <div id="toast" class="fixed bottom-5 right-5 z-50 transform transition-all duration-300 bg-slate-900 text-white px-4 py-3 rounded-xl shadow-lg text-sm font-medium flex items-center gap-2 hidden">
     <span id="toast-icon">✅</span>
-    <span id="toast-msg">신규 5건이 현황판에 정확히 반영되었습니다.</span>
+    <span id="toast-msg">출장·휴가 현황이 반영되었습니다.</span>
   </div>
 
   <!-- Custom Modal -->
   <div id="modal-overlay" class="fixed inset-0 bg-slate-900/50 backdrop-blur-xs z-50 items-center justify-center p-4 hidden">
     <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-2xl border border-slate-200">
       <div class="flex justify-between items-center mb-4">
-        <h3 id="modal-title" class="text-lg font-bold text-slate-900">그룹웨어 결재목록 일괄 반영</h3>
+        <h3 id="modal-title" class="text-lg font-bold text-slate-900">출장·휴가 일정 등록</h3>
         <button onclick="closeModal()" class="text-slate-400 hover:text-slate-700 p-1 rounded-lg">✕</button>
       </div>
       <div id="modal-body" class="space-y-4"></div>
       <div class="mt-6 flex justify-end gap-2">
         <button onclick="closeModal()" class="px-4 py-2 rounded-xl text-sm font-medium text-slate-600 bg-slate-100 hover:bg-slate-200">취소</button>
-        <button id="modal-save-btn" class="px-4 py-2 rounded-xl text-sm font-semibold text-white bg-blue-600 hover:bg-blue-700">현황판에 일괄 반영</button>
+        <button id="modal-save-btn" class="px-4 py-2 rounded-xl text-sm font-semibold text-white bg-blue-600 hover:bg-blue-700">저장하기</button>
       </div>
     </div>
   </div>
@@ -81,7 +81,7 @@
       </div>
 
       <div class="flex items-center gap-2 shrink-0">
-        <span id="last-saved-badge" class="hidden sm:inline text-xs text-slate-400">저장됨 (09:11)</span>
+        <span id="last-saved-badge" class="hidden sm:inline text-xs text-slate-400">저장됨 (11:06)</span>
         <button onclick="copyExportFolderPath()" title="G:\내문서\내 문서\010 지반조사\013 AI분석 프로그램\001 홈페이지 만들기 경로 복사" class="px-2.5 py-1.5 rounded-xl text-xs font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200 border border-slate-200 transition flex items-center gap-1 cursor-pointer">
           <span>📁</span>
           <span class="hidden md:inline">저장경로 복사</span>
@@ -352,6 +352,46 @@
                         "note": "김동우 상무, 반차휴가 외,2026-12-18/21/23",
                         "startDate": "2026-12-23",
                         "endDate": "2026-12-23"
+                  },
+                  {
+                        "id": "wb_1797818444137_3",
+                        "name": "최우영 사원",
+                        "type": "연차",
+                        "note": "최우영 사원, 연차휴가,2026-12-28~2026-12-29",
+                        "startDate": "2026-12-28",
+                        "endDate": "2026-12-29"
+                  },
+                  {
+                        "id": "wb_1797818444137_4",
+                        "name": "송주홍 상무",
+                        "type": "연차",
+                        "note": "송주홍 상무, 연차휴가,2026-12-24~2026-12-24",
+                        "startDate": "2026-12-24",
+                        "endDate": "2026-12-24"
+                  },
+                  {
+                        "id": "wb_1797818444137_5",
+                        "name": "송주홍 상무",
+                        "type": "출장",
+                        "note": "계룡하대실_현장점검-송주홍상무(12/23",
+                        "startDate": "2026-12-23",
+                        "endDate": "2026-12-23"
+                  },
+                  {
+                        "id": "wb_1797818444137_6",
+                        "name": "전완우 과장",
+                        "type": "연차",
+                        "note": "전완우 과장, 연차휴가,2026-12-22~2026-12-22",
+                        "startDate": "2026-12-22",
+                        "endDate": "2026-12-22"
+                  },
+                  {
+                        "id": "wb_1797818488820",
+                        "name": "박건태 전무",
+                        "type": "출장",
+                        "note": "산청",
+                        "startDate": "2026-12-22",
+                        "endDate": "2026-12-22"
                   }
             ]
       },
