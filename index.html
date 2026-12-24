@@ -53,21 +53,21 @@
 
   <!-- Toast Notification Banner -->
   <div id="toast" class="fixed bottom-5 right-5 z-50 transform transition-all duration-300 bg-slate-900 text-white px-4 py-3 rounded-xl shadow-lg text-sm font-medium flex items-center gap-2 hidden">
-    <span id="toast-icon">📁</span>
-    <span id="toast-msg">경로 복사했습니다.</span>
+    <span id="toast-icon">✅</span>
+    <span id="toast-msg">저장되었습니다.</span>
   </div>
 
   <!-- Custom Modal -->
   <div id="modal-overlay" class="fixed inset-0 bg-slate-900/50 backdrop-blur-xs z-50 items-center justify-center p-4 hidden">
     <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-2xl border border-slate-200">
       <div class="flex justify-between items-center mb-4">
-        <h3 id="modal-title" class="text-lg font-bold text-slate-900">📁 폴더 경로 안내</h3>
+        <h3 id="modal-title" class="text-lg font-bold text-slate-900">부서 공지사항 수정</h3>
         <button onclick="closeModal()" class="text-slate-400 hover:text-slate-700 p-1 rounded-lg">✕</button>
       </div>
       <div id="modal-body" class="space-y-4"></div>
       <div class="mt-6 flex justify-end gap-2">
         <button onclick="closeModal()" class="px-4 py-2 rounded-xl text-sm font-medium text-slate-600 bg-slate-100 hover:bg-slate-200">취소</button>
-        <button id="modal-save-btn" class="px-4 py-2 rounded-xl text-sm font-semibold text-white bg-blue-600 hover:bg-blue-700">다시 복사</button>
+        <button id="modal-save-btn" class="px-4 py-2 rounded-xl text-sm font-semibold text-white bg-blue-600 hover:bg-blue-700">저장하기</button>
       </div>
     </div>
   </div>
@@ -81,7 +81,7 @@
       </div>
 
       <div class="flex items-center gap-2 shrink-0">
-        <span id="last-saved-badge" class="hidden sm:inline text-xs text-slate-400">저장됨 (15:57)</span>
+        <span id="last-saved-badge" class="hidden sm:inline text-xs text-slate-400">저장됨 (16:04)</span>
         <button onclick="copyExportFolderPath()" title="G:\내문서\내 문서\010 지반조사\013 AI분석 프로그램\001 홈페이지 만들기 경로 복사" class="px-2.5 py-1.5 rounded-xl text-xs font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200 border border-slate-200 transition flex items-center gap-1 cursor-pointer">
           <span>📁</span>
           <span class="hidden md:inline">저장경로 복사</span>
@@ -166,7 +166,7 @@
             </button>
           </div>
 
-          <div id="tab-subtool-area" class="p-4 bg-gradient-to-r from-blue-50/60 to-indigo-50/40 border-b border-slate-100 hidden"></div>
+          <div id="tab-subtool-area" class="p-4 bg-gradient-to-r from-blue-50/60 to-indigo-50/40 border-b border-slate-100"></div>
           <div id="feed-cards-container" class="p-5 block"></div>
         </div>
       </section>
@@ -188,7 +188,7 @@
     const DEFAULT_STATE = {
       "bannerText": "쇼츠·포털 알고리즘 대신 나만의 성장 피드 | 오늘도 한 걸음 더",
       "streak": 1,
-      "activeTab": "fitness",
+      "activeTab": "engineering",
       "weeklyBoard": {
             "totalMembers": 30,
             "weekOffset": 0,
@@ -571,14 +571,14 @@
                   {
                         "id": "c_1797311303397",
                         "badge": "공지",
-                        "org": "차봉근이사",
+                        "org": "차봉근",
                         "title": "2026.10 지안평 메뉴얼이 개정판",
                         "link": "T:\\◎ 1. 설계기준(계속 Update)\\2026년 지안평 표준매뉴얼 개정 5판(2027년 시행)"
                   },
                   {
                         "id": "c_1797311244526",
                         "badge": "공지",
-                        "org": "차봉근이사",
+                        "org": "차봉근",
                         "title": "하천공사 설계실무 요령(2024) 제방안정성 검토관련 자료 공유",
                         "link": "T:\\☆ 0팀 모음\\03. 하천공사 설계실무 요령(2024) 기준관련 참고자료"
                   }
