@@ -54,20 +54,20 @@
   <!-- Toast Notification Banner -->
   <div id="toast" class="fixed bottom-5 right-5 z-50 transform transition-all duration-300 bg-slate-900 text-white px-4 py-3 rounded-xl shadow-lg text-sm font-medium flex items-center gap-2 hidden">
     <span id="toast-icon">✅</span>
-    <span id="toast-msg">신규 4건이 현황판에 정확히 반영되었습니다.</span>
+    <span id="toast-msg">출장·휴가 현황이 반영되었습니다.</span>
   </div>
 
   <!-- Custom Modal -->
   <div id="modal-overlay" class="fixed inset-0 bg-slate-900/50 backdrop-blur-xs z-50 items-center justify-center p-4 hidden">
     <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-2xl border border-slate-200">
       <div class="flex justify-between items-center mb-4">
-        <h3 id="modal-title" class="text-lg font-bold text-slate-900">그룹웨어 결재목록 일괄 반영</h3>
+        <h3 id="modal-title" class="text-lg font-bold text-slate-900">출장·휴가 일정 등록</h3>
         <button onclick="closeModal()" class="text-slate-400 hover:text-slate-700 p-1 rounded-lg">✕</button>
       </div>
       <div id="modal-body" class="space-y-4"></div>
       <div class="mt-6 flex justify-end gap-2">
         <button onclick="closeModal()" class="px-4 py-2 rounded-xl text-sm font-medium text-slate-600 bg-slate-100 hover:bg-slate-200">취소</button>
-        <button id="modal-save-btn" class="px-4 py-2 rounded-xl text-sm font-semibold text-white bg-blue-600 hover:bg-blue-700">현황판에 일괄 반영</button>
+        <button id="modal-save-btn" class="px-4 py-2 rounded-xl text-sm font-semibold text-white bg-blue-600 hover:bg-blue-700">저장하기</button>
       </div>
     </div>
   </div>
@@ -81,7 +81,7 @@
       </div>
 
       <div class="flex items-center gap-2 shrink-0">
-        <span id="last-saved-badge" class="hidden sm:inline text-xs text-slate-400">저장됨 (09:02)</span>
+        <span id="last-saved-badge" class="hidden sm:inline text-xs text-slate-400">저장됨 (09:07)</span>
         <button onclick="copyExportFolderPath()" title="G:\내문서\내 문서\010 지반조사\013 AI분석 프로그램\001 홈페이지 만들기 경로 복사" class="px-2.5 py-1.5 rounded-xl text-xs font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200 border border-slate-200 transition flex items-center gap-1 cursor-pointer">
           <span>📁</span>
           <span class="hidden md:inline">저장경로 복사</span>
@@ -191,7 +191,7 @@
       "activeTab": "engineering",
       "weeklyBoard": {
             "totalMembers": 30,
-            "weekOffset": 1,
+            "weekOffset": 0,
             "entries": [
                   {
                         "id": "wb_1797308617433_0",
@@ -440,6 +440,22 @@
                         "note": "장성민 차장, 연차휴가 외,2026-12-24~2026-12-28",
                         "startDate": "2026-12-24",
                         "endDate": "2026-12-28"
+                  },
+                  {
+                        "id": "wb_1798070855526",
+                        "name": "박인범",
+                        "type": "출장",
+                        "note": "전촌지구",
+                        "startDate": "2026-12-24",
+                        "endDate": "2026-12-24"
+                  },
+                  {
+                        "id": "wb_1798070865763",
+                        "name": "전완우",
+                        "type": "출장",
+                        "note": "전촌지구",
+                        "startDate": "2026-12-24",
+                        "endDate": "2026-12-24"
                   }
             ]
       },
