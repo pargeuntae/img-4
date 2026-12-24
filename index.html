@@ -53,15 +53,15 @@
 
   <!-- Toast Notification Banner -->
   <div id="toast" class="fixed bottom-5 right-5 z-50 transform transition-all duration-300 bg-slate-900 text-white px-4 py-3 rounded-xl shadow-lg text-sm font-medium flex items-center gap-2 hidden">
-    <span id="toast-icon">✅</span>
-    <span id="toast-msg">저장되었습니다.</span>
+    <span id="toast-icon">🗑️</span>
+    <span id="toast-msg">일정이 삭제되었습니다.</span>
   </div>
 
   <!-- Custom Modal -->
   <div id="modal-overlay" class="fixed inset-0 bg-slate-900/50 backdrop-blur-xs z-50 items-center justify-center p-4 hidden">
     <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-2xl border border-slate-200">
       <div class="flex justify-between items-center mb-4">
-        <h3 id="modal-title" class="text-lg font-bold text-slate-900">부서 공지사항 수정</h3>
+        <h3 id="modal-title" class="text-lg font-bold text-slate-900">출장·휴가 일정 수정</h3>
         <button onclick="closeModal()" class="text-slate-400 hover:text-slate-700 p-1 rounded-lg">✕</button>
       </div>
       <div id="modal-body" class="space-y-4"></div>
@@ -81,7 +81,7 @@
       </div>
 
       <div class="flex items-center gap-2 shrink-0">
-        <span id="last-saved-badge" class="hidden sm:inline text-xs text-slate-400">저장됨 (16:04)</span>
+        <span id="last-saved-badge" class="hidden sm:inline text-xs text-slate-400">저장됨 (16:09)</span>
         <button onclick="copyExportFolderPath()" title="G:\내문서\내 문서\010 지반조사\013 AI분석 프로그램\001 홈페이지 만들기 경로 복사" class="px-2.5 py-1.5 rounded-xl text-xs font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200 border border-slate-200 transition flex items-center gap-1 cursor-pointer">
           <span>📁</span>
           <span class="hidden md:inline">저장경로 복사</span>
@@ -440,6 +440,38 @@
                         "note": "전촌지구",
                         "startDate": "2026-12-24",
                         "endDate": "2026-12-24"
+                  },
+                  {
+                        "id": "wb_1798096092557_0",
+                        "name": "이은진 차장",
+                        "type": "연차",
+                        "note": "이은진 차장, 연차휴가,2026-12-29~2026-12-30",
+                        "startDate": "2026-12-29",
+                        "endDate": "2026-12-30"
+                  },
+                  {
+                        "id": "wb_1798096092557_4",
+                        "name": "김민진 대리",
+                        "type": "연차",
+                        "note": "김민진 대리, 연차휴가,2026-12-29~2026-12-29",
+                        "startDate": "2026-12-29",
+                        "endDate": "2026-12-29"
+                  },
+                  {
+                        "id": "wb_1798096092557_5",
+                        "name": "전완우 과장",
+                        "type": "연차",
+                        "note": "전완우 과장, 연차휴가,2026-12-30~2026-12-31",
+                        "startDate": "2026-12-30",
+                        "endDate": "2026-12-31"
+                  },
+                  {
+                        "id": "wb_1798096092557_6",
+                        "name": "김준기 대리",
+                        "type": "연차",
+                        "note": "김준기 대리, 연차휴가,2026-12-29~2026-12-30",
+                        "startDate": "2026-12-29",
+                        "endDate": "2026-12-30"
                   }
             ]
       },
@@ -571,14 +603,14 @@
                   {
                         "id": "c_1797311303397",
                         "badge": "공지",
-                        "org": "차봉근",
+                        "org": "차봉근이사",
                         "title": "2026.10 지안평 메뉴얼이 개정판",
                         "link": "T:\\◎ 1. 설계기준(계속 Update)\\2026년 지안평 표준매뉴얼 개정 5판(2027년 시행)"
                   },
                   {
                         "id": "c_1797311244526",
                         "badge": "공지",
-                        "org": "차봉근",
+                        "org": "차봉근이사",
                         "title": "하천공사 설계실무 요령(2024) 제방안정성 검토관련 자료 공유",
                         "link": "T:\\☆ 0팀 모음\\03. 하천공사 설계실무 요령(2024) 기준관련 참고자료"
                   }
